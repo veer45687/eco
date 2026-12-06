@@ -82,5 +82,5 @@ GitHub Pages hosts the frontend only. Supabase remains the backend and must be c
 
 - Impact counters deliberately show an empty marker until verified contribution records are wired into reporting. No fabricated impact figures are displayed.
 - Program/event cards shown when no programs are published are clearly labelled sample content; actual event dates are never invented.
-- The organizer area supports creating programs/events and reviewing applications/reports. Further production work should add audit logs, rate limiting, image storage rules, capacity enforcement, notification delivery, profile editing and comprehensive automated tests.
+- The organizer area supports creating programs/events and reviewing applications/reports. Event registration publication, date and capacity rules are enforced in the database and covered by a PostgreSQL integration workflow. Further production work should add audit logs, rate limiting, image storage rules, notification delivery, profile editing and broader end-to-end tests.
 - Contact email and map location in `src/config.js` / Contact page are starter values and must be replaced with the organization’s real details.
