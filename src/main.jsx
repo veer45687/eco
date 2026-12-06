@@ -51,10 +51,13 @@ function App() {
   const [events,setEvents] = useState([]);
   const [registrations,setRegistrations] = useState([]);
   const [applications,setApplications] = useState([]);
-  const [reports,setReports] = useState([]);\n  const [adminApplications,setAdminApplications] = useState([]);\n  const [adminReports,setAdminReports] = useState([]);
+  const [reports,setReports] = useState([]);
+  const [adminApplications,setAdminApplications] = useState([]);
+  const [adminReports,setAdminReports] = useState([]);
   const [query,setQuery] = useState('');
   const [category,setCategory] = useState('All');
-  const [busy,setBusy] = useState(false);\n  const [impact,setImpact] = useState(null);
+  const [busy,setBusy] = useState(false);
+  const [impact,setImpact] = useState(null);
   const [volunteer,setVolunteer] = useState({full_name:'',email:'',contact_number:'',city:'',interests:[],skills:'',preferred_programs:'',availability:'',cleanliness_drives:false});
   const [contact,setContact] = useState({name:'',email:'',subject:'',message:''});
 
@@ -70,7 +73,10 @@ function App() {
   useEffect(()=>{ loadPrograms(); loadImpact(); },[]);
   useEffect(()=>{ if(notice){const t=setTimeout(()=>setNotice(''),5000);return()=>clearTimeout(t);} },[notice]);
 
-  async function loadImpact(){\n    if(!supabase)return; const {data,error}=await supabase.rpc('get_public_impact'); if(!error)setImpact(data);\n  }\n  async function loadPrograms(){
+  async function loadImpact(){
+    if(!supabase)return; const {data,error}=await supabase.rpc('get_public_impact'); if(!error)setImpact(data);
+  }
+  async function loadPrograms(){
     if(!supabase){setPrograms([]);setEvents([]);return;}
     const [p,e]=await Promise.all([
       supabase.from('programs').select('*').eq('published',true).order('created_at',{ascending:false}),
@@ -121,7 +127,14 @@ function App() {
     setNotice(error?(error.code==='23505'?'You are already registered for this event.':error.message):'You are registered. See you there!');
     if(!error)loadAccount();
   }
-  async function createProgram(e){\n    e.preventDefault(); const form=e.currentTarget; if(!isAdmin){setNotice('Organizer access required.');return;} const fd=new FormData(e.currentTarget); const {error}=await supabase.from('programs').insert({title:fd.get('title'),category:fd.get('category'),description:fd.get('description'),published:fd.get('published')==='on',created_by:user.id}); setNotice(error?error.message:'Program saved.'); if(!error){form.reset();loadPrograms();}\n  }\n  async function createEvent(e){\n    e.preventDefault(); const form=e.currentTarget; if(!isAdmin){setNotice('Organizer access required.');return;} const fd=new FormData(e.currentTarget); const {error}=await supabase.from('events').insert({title:fd.get('title'),description:fd.get('description'),venue:fd.get('venue'),event_date:new Date(fd.get('event_date')).toISOString(),published:fd.get('published')==='on',created_by:user.id}); setNotice(error?error.message:'Event saved.'); if(!error){form.reset();loadPrograms();}\n  }\n  async function updateApplicationStatus(id,status){const {error}=await supabase.from('volunteer_applications').update({status}).eq('id',id);setNotice(error?error.message:'Volunteer application updated.');if(!error)loadAccount();}\n  async function submitContact(e){
+  async function createProgram(e){
+    e.preventDefault(); const form=e.currentTarget; if(!isAdmin){setNotice('Organizer access required.');return;} const fd=new FormData(e.currentTarget); const {error}=await supabase.from('programs').insert({title:fd.get('title'),category:fd.get('category'),description:fd.get('description'),published:fd.get('published')==='on',created_by:user.id}); setNotice(error?error.message:'Program saved.'); if(!error){form.reset();loadPrograms();}
+  }
+  async function createEvent(e){
+    e.preventDefault(); const form=e.currentTarget; if(!isAdmin){setNotice('Organizer access required.');return;} const fd=new FormData(e.currentTarget); const {error}=await supabase.from('events').insert({title:fd.get('title'),description:fd.get('description'),venue:fd.get('venue'),event_date:new Date(fd.get('event_date')).toISOString(),published:fd.get('published')==='on',created_by:user.id}); setNotice(error?error.message:'Event saved.'); if(!error){form.reset();loadPrograms();}
+  }
+  async function updateApplicationStatus(id,status){const {error}=await supabase.from('volunteer_applications').update({status}).eq('id',id);setNotice(error?error.message:'Volunteer application updated.');if(!error)loadAccount();}
+  async function submitContact(e){
     e.preventDefault();
     if(!supabase){setNotice('Contact form needs the Supabase backend configured.');return;}
     const {error}=await supabase.from('contact_messages').insert(contact);
