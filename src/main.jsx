@@ -1,115 +1,184 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowUpRight, Droplets, Recycle, Sun, Leaf, HeartHandshake, Sprout, Menu, X, LogIn, LogOut, CheckCircle2, Calculator, MapPin, Users, TreePine } from 'lucide-react';
+import {
+  ArrowRight, ArrowUpRight, Leaf, Menu, X, LogIn, LogOut, Sprout, Recycle,
+  Sun, Droplets, HeartHandshake, TreePine, CalendarDays, MapPin, Users,
+  Search, Moon, SunMedium, CheckCircle2, Mail, Instagram, Facebook,
+  Award, ClipboardList, LayoutDashboard, Globe2, ShieldCheck, HandHeart
+} from 'lucide-react';
 import { supabase } from './lib/supabase';
+import { GOOGLE_FORM_EMBED_URL, GOOGLE_FORM_PUBLIC_URL, CONTACT_EMAIL } from './config';
 import './style.css';
 
-const pillars = [
-  { icon: Recycle, title: 'Waste & Recycling', text: 'Reduce waste, find recycling options and give useful materials a second life.' },
-  { icon: Sun, title: 'Clean Energy', text: 'Explore renewable energy and practical ways to reduce energy use.' },
-  { icon: Droplets, title: 'Water Conservation', text: 'Learn water-saving habits and support local conservation efforts.' },
-  { icon: HeartHandshake, title: 'Food Sharing', text: 'Help connect surplus food with community organisations safely.' },
-  { icon: Sprout, title: 'Green Communities', text: 'Join tree-planting, clean-up and neighbourhood campaigns.' },
-  { icon: Leaf, title: 'Sustainable Living', text: 'Make everyday choices that are better for people and the planet.' }
+const initiatives = [
+  { slug:'waste', title:'Waste Management', icon:Recycle, description:'Prevent waste at its source, improve segregation and support cleaner neighbourhoods.', benefits:['Cleaner public spaces','Responsible waste sorting','Less landfill pressure'], color:'mint' },
+  { slug:'recycling', title:'Recycling & Reuse', icon:Recycle, description:'Give useful materials a second life through repair, reuse and responsible recycling.', benefits:['Circular use of materials','Less resource extraction','Community learning'], color:'sage' },
+  { slug:'energy', title:'Renewable Energy', icon:Sun, description:'Build awareness of clean energy and practical ways to use electricity wisely.', benefits:['Energy awareness','Lower avoidable consumption','Cleaner energy choices'], color:'gold' },
+  { slug:'water', title:'Water Conservation', icon:Droplets, description:'Protect local water resources with mindful use, rainwater awareness and conservation.', benefits:['Water-saving habits','Local stewardship','Resilient communities'], color:'blue' },
+  { slug:'food', title:'Food Waste Reduction', icon:HeartHandshake, description:'Encourage thoughtful food planning and safe surplus-food coordination.', benefits:['Less avoidable food waste','Community support','Responsible consumption'], color:'peach' },
+  { slug:'green', title:'Environmental Sustainability', icon:Sprout, description:'Take part in tree care, biodiversity awareness and neighbourhood improvement.', benefits:['Greener shared spaces','Environmental education','Collective action'], color:'forest' }
+];
+
+const sloganBank = [
+  'The Earth is our shared home. Let’s care for it together.',
+  'Small daily choices can grow into lasting change.',
+  'A cleaner community begins with one person taking action.',
+  'Protect what sustains us: water, soil, air and life.',
+  'Reuse more. Waste less. Leave a lighter footprint.',
+  'A greener tomorrow is built by what we do today.',
+  'Make room for nature in every neighbourhood.'
+];
+
+const samplePrograms = [
+  { id:'sample-1', title:'Neighbourhood Cleanliness Drive', category:'Waste Management', description:'A community-led clean-up and waste segregation awareness activity.', venue:'Community venue — details to be confirmed', event_date:null, status:'example' },
+  { id:'sample-2', title:'Recycling Awareness Workshop', category:'Recycling & Reuse', description:'Learn practical ways to sort, reuse and recycle common household materials.', venue:'School or community hall — to be confirmed', event_date:null, status:'example' },
+  { id:'sample-3', title:'Water Conservation Awareness', category:'Water Conservation', description:'Share simple water-saving practices and conservation ideas with neighbours.', venue:'Local community — details to be confirmed', event_date:null, status:'example' }
 ];
 
 function App() {
-  const [user, setUser] = useState(null);
-  const [authOpen, setAuthOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [authMode, setAuthMode] = useState('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [notice, setNotice] = useState('');
-  const [report, setReport] = useState({ category: 'Waste', title: '', description: '', area: '' });
-  const [volunteer, setVolunteer] = useState({ full_name: '', email: '', interests: '', skills: '', availability: '' });
-  const [electricity, setElectricity] = useState(8);
-  const [water, setWater] = useState(100);
+  const [route,setRoute] = useState(window.location.hash.replace(/^#\/?/,'') || 'home');
+  const [user,setUser] = useState(null);
+  const [profile,setProfile] = useState(null);
+  const [authOpen,setAuthOpen] = useState(false);
+  const [authMode,setAuthMode] = useState('login');
+  const [menuOpen,setMenuOpen] = useState(false);
+  const [dark,setDark] = useState(false);
+  const [notice,setNotice] = useState('');
+  const [email,setEmail] = useState('');
+  const [password,setPassword] = useState('');
+  const [fullName,setFullName] = useState('');
+  const [programs,setPrograms] = useState([]);
+  const [events,setEvents] = useState([]);
+  const [registrations,setRegistrations] = useState([]);
+  const [applications,setApplications] = useState([]);
+  const [reports,setReports] = useState([]);
+  const [query,setQuery] = useState('');
+  const [category,setCategory] = useState('All');
+  const [busy,setBusy] = useState(false);
+  const [volunteer,setVolunteer] = useState({full_name:'',email:'',contact_number:'',city:'',interests:[],skills:'',preferred_programs:'',availability:'',cleanliness_drives:false});
+  const [contact,setContact] = useState({name:'',email:'',subject:'',message:''});
 
-  useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
-    return () => data.subscription.unsubscribe();
-  }, []);
+  const go = (next) => { window.location.hash = '#/'+next; setRoute(next); setMenuOpen(false); window.scrollTo({top:0,behavior:'smooth'}); };
+  useEffect(()=>{ const onHash=()=>setRoute(window.location.hash.replace(/^#\/?/,'') || 'home'); window.addEventListener('hashchange',onHash); return()=>window.removeEventListener('hashchange',onHash); },[]);
+  useEffect(()=>{
+    if(!supabase) return;
+    supabase.auth.getSession().then(({data})=>setUser(data.session?.user ?? null));
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setUser(session?.user ?? null));
+    return()=>subscription.unsubscribe();
+  },[]);
+  useEffect(()=>{ if(user) loadAccount(); else {setProfile(null);setRegistrations([]);setApplications([]);setReports([]);} },[user]);
+  useEffect(()=>{ loadPrograms(); },[]);
+  useEffect(()=>{ if(notice){const t=setTimeout(()=>setNotice(''),5000);return()=>clearTimeout(t);} },[notice]);
 
-  async function authenticate(e) {
-    e.preventDefault();
-    if (!supabase) { setNotice('Add your Supabase URL and anon key to enable accounts.'); return; }
-    const action = authMode === 'login' ? supabase.auth.signInWithPassword({ email, password }) : supabase.auth.signUp({ email, password });
-    const { error } = await action;
-    setNotice(error ? error.message : (authMode === 'login' ? 'Welcome back!' : 'Account created. Check your email if confirmation is enabled.'));
-    if (!error && authMode === 'login') setAuthOpen(false);
+  async function loadPrograms(){
+    if(!supabase){setPrograms([]);setEvents([]);return;}
+    const [p,e]=await Promise.all([
+      supabase.from('programs').select('*').eq('published',true).order('created_at',{ascending:false}),
+      supabase.from('events').select('*, programs(title,category)').eq('published',true).gte('event_date',new Date().toISOString()).order('event_date')
+    ]);
+    if(!p.error)setPrograms(p.data||[]);
+    if(!e.error)setEvents(e.data||[]);
   }
-
-  async function signOut() {
-    if (supabase) await supabase.auth.signOut();
-    setNotice('You have signed out.');
+  async function loadAccount(){
+    if(!supabase||!user)return;
+    const [pr,regs,apps,reps]=await Promise.all([
+      supabase.from('profiles').select('*').eq('id',user.id).maybeSingle(),
+      supabase.from('event_registrations').select('*, events(title,event_date,venue)').eq('user_id',user.id).order('created_at',{ascending:false}),
+      supabase.from('volunteer_applications').select('*').eq('user_id',user.id).order('created_at',{ascending:false}),
+      supabase.from('environmental_reports').select('*').eq('user_id',user.id).order('created_at',{ascending:false})
+    ]);
+    if(!pr.error)setProfile(pr.data);
+    if(!regs.error)setRegistrations(regs.data||[]);
+    if(!apps.error)setApplications(apps.data||[]);
+    if(!reps.error)setReports(reps.data||[]);
   }
-
-  async function submitReport(e) {
-    e.preventDefault();
-    if (!user || !supabase) { setNotice('Sign in with a configured Supabase project to submit a report.'); return; }
-    const { error } = await supabase.from('environmental_reports').insert({ ...report, user_id: user.id });
-    setNotice(error ? error.message : 'Report submitted. Thank you for helping your community.');
-    if (!error) setReport({ category: 'Waste', title: '', description: '', area: '' });
+  async function authenticate(e){
+    e.preventDefault(); if(!supabase){setNotice('Supabase is not configured yet. Add the project URL and publishable key to your environment.');return;}
+    setBusy(true);
+    const result=authMode==='login'
+      ? await supabase.auth.signInWithPassword({email,password})
+      : await supabase.auth.signUp({email,password,options:{data:{full_name:fullName}}});
+    setBusy(false);
+    if(result.error)setNotice(result.error.message);
+    else {setNotice(authMode==='login'?'Welcome back to EcoHub.':'Account created. Check your inbox if email confirmation is enabled.');if(authMode==='login')setAuthOpen(false);}
   }
-
-  async function applyVolunteer(e) {
+  async function signOut(){if(supabase)await supabase.auth.signOut();setNotice('You have signed out.');go('home');}
+  async function submitVolunteer(e){
     e.preventDefault();
-    if (!user || !supabase) { setNotice('Sign in with a configured Supabase project to apply as a volunteer.'); return; }
-    const { error } = await supabase.from('volunteer_applications').insert({
-      ...volunteer, user_id: user.id, interests: volunteer.interests.split(',').map(x => x.trim()).filter(Boolean)
+    if(!user){setNotice('Please sign in before submitting your volunteer registration.');setAuthOpen(true);return;}
+    setBusy(true);
+    const {error}=await supabase.from('volunteer_applications').insert({
+      user_id:user.id,full_name:volunteer.full_name,email:volunteer.email,contact_number:volunteer.contact_number,
+      city:volunteer.city,interests:volunteer.interests,skills:volunteer.skills,preferred_programs:volunteer.preferred_programs,
+      availability:volunteer.availability,cleanliness_drives:volunteer.cleanliness_drives
     });
-    setNotice(error ? error.message : 'Volunteer application submitted.');
-    if (!error) setVolunteer({ full_name: '', email: '', interests: '', skills: '', availability: '' });
+    setBusy(false);
+    if(error)setNotice(error.message);else{setNotice('Your volunteer registration has been received. Thank you!');setVolunteer({full_name:'',email:'',contact_number:'',city:'',interests:[],skills:'',preferred_programs:'',availability:'',cleanliness_drives:false});loadAccount();}
+  }
+  async function registerEvent(eventId){
+    if(!user){setNotice('Sign in to register for this community event.');setAuthOpen(true);return;}
+    const {error}=await supabase.from('event_registrations').insert({event_id:eventId,user_id:user.id});
+    setNotice(error?(error.code==='23505'?'You are already registered for this event.':error.message):'You are registered. See you there!');
+    if(!error)loadAccount();
+  }
+  async function submitContact(e){
+    e.preventDefault();
+    if(!supabase){setNotice('Contact form needs the Supabase backend configured.');return;}
+    const {error}=await supabase.from('contact_messages').insert(contact);
+    setNotice(error?error.message:'Thanks for contacting EcoHub. Your message has been received.');
+    if(!error)setContact({name:'',email:'',subject:'',message:''});
+  }
+  async function submitReport(e){
+    e.preventDefault();if(!user){setNotice('Sign in to submit an environmental report.');setAuthOpen(true);return;}
+    const form=e.currentTarget;const fd=new FormData(form);
+    const {error}=await supabase.from('environmental_reports').insert({user_id:user.id,category:fd.get('category'),title:fd.get('title'),description:fd.get('description'),area:fd.get('area')});
+    setNotice(error?error.message:'Your environmental report has been submitted.');if(!error){form.reset();loadAccount();}
   }
 
-  return <div>
-    <header className="nav">
-      <a className="brand" href="#"><span className="brand-mark"><Leaf size={22}/></span>eco<span>hub</span></a>
-      <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>
-        <a href="#pillars" onClick={() => setMenuOpen(false)}>Explore</a><a href="#volunteer" onClick={() => setMenuOpen(false)}>Volunteer</a><a href="#report" onClick={() => setMenuOpen(false)}>Report an issue</a><a href="#tools" onClick={() => setMenuOpen(false)}>Impact tools</a>
-      </nav>
-      <div className="nav-actions">{user ? <button className="btn btn-outline" onClick={signOut}><LogOut size={16}/> Sign out</button> : <button className="btn btn-primary" onClick={() => setAuthOpen(true)}><LogIn size={16}/> Join EcoHub</button>}<button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button></div>
-    </header>
+  const filteredPrograms=useMemo(()=>{
+    const source=programs.length?programs:samplePrograms;
+    return source.filter(p=>(category==='All'||p.category===category)&&((p.title+' '+p.description+' '+p.category).toLowerCase().includes(query.toLowerCase())));
+  },[programs,category,query]);
+  const slogan=sloganBank[Math.floor(new Date().setHours(0,0,0,0)/86400000)%sloganBank.length];
+  const isAdmin=profile?.role==='admin'||profile?.role==='organizer';
 
-    <main>
-      <section className="hero">
-        <div className="hero-copy"><div className="eyebrow"><span/> A COMMUNITY FOR A GREENER TOMORROW</div>
-          <h1>Small actions.<br/><em>Big impact.</em></h1>
-          <p className="hero-lead">A better planet starts with people who care. Discover local environmental action, share your skills and make sustainable living part of everyday life.</p>
-          <div className="hero-buttons"><a className="btn btn-primary btn-large" href="#pillars">Explore initiatives <ArrowUpRight size={18}/></a><a className="text-link" href="#volunteer">Become a volunteer <span>↗</span></a></div>
-          <div className="hero-note"><span className="avatar-stack"><i>🌱</i><i>🌍</i><i>💚</i></span><span>Change grows when we grow together.</span></div>
-        </div>
-        <div className="hero-art"><div className="sun-orb"/><div className="art-label label-top">LIVE SUSTAINABLY</div><div className="leaf-illustration"><TreePine size={180} strokeWidth={0.8}/></div><div className="art-card"><span className="art-card-icon"><Sprout size={20}/></span><div><strong>Every action counts</strong><small>Start where you are.</small></div></div><div className="art-label label-bottom">ONE PLANET · ONE COMMUNITY</div></div>
-      </section>
+  const link=(label,path)=> <a href={'#/'+path} className={route===path?'active':''} onClick={e=>{e.preventDefault();go(path);}}>{label}</a>;
+  const Header=()=> <header className="nav"><a className="brand" href="#/home" onClick={e=>{e.preventDefault();go('home');}}><span className="brand-mark"><Leaf size={22}/></span>eco<span>hub</span></a><nav className={menuOpen?'nav-links open':'nav-links'}>{link('Home','home')}{link('Initiatives','initiatives')}{link('Programs & Drives','programs')}{link('Join Community','join')}{link('About','about')}{link('Contact','contact')}{user&&link('Dashboard','dashboard')}{isAdmin&&link('Admin','admin')}</nav><div className="nav-actions"><button className="icon-button" onClick={()=>setDark(!dark)} aria-label="Toggle theme">{dark?<SunMedium size={18}/>:<Moon size={18}/>}</button>{user?<button className="btn btn-outline" onClick={signOut}><LogOut size={15}/> Sign out</button>:<button className="btn btn-primary" onClick={()=>setAuthOpen(true)}><LogIn size={15}/> Sign in</button>}<button className="menu-toggle" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen?<X/>:<Menu/>}</button></div></header>;
 
-      <section className="ticker"><span>GROW TOGETHER</span><b>✳</b><span>ACT LOCALLY</span><b>✳</b><span>LIVE CONSCIOUSLY</span><b>✳</b><span>MAKE IT COUNT</span></section>
+  const Footer=()=> <footer className="footer"><div><a className="brand footer-brand" href="#/home" onClick={e=>{e.preventDefault();go('home');}}><span className="brand-mark"><Leaf size={20}/></span>eco<span>hub</span></a><p>Connecting people with practical ways to care for our shared planet.</p><div className="socials"><a href="https://instagram.com" aria-label="Instagram"><Instagram/></a><a href="https://facebook.com" aria-label="Facebook"><Facebook/></a><a href={'mailto:'+CONTACT_EMAIL} aria-label="Email"><Mail/></a></div></div><div><strong>Explore</strong>{link('Initiatives','initiatives')}{link('Community programs','programs')}{link('Join as volunteer','join')}</div><div><strong>EcoHub</strong>{link('About us','about')}{link('Contact','contact')}{user&&link('Volunteer dashboard','dashboard')}</div><div><strong>Get involved</strong><p>Bring your time, ideas and energy to local environmental action.</p><button className="btn btn-light" onClick={()=>go('join')}>Join the community <ArrowUpRight size={16}/></button></div><small className="copyright">© {new Date().getFullYear()} EcoHub. Built for a more sustainable future.</small></footer>;
 
-      <section className="section" id="pillars"><div className="section-head"><div><div className="eyebrow">WHERE CHANGE BEGINS</div><h2>Find your way to<br/><em>make a difference.</em></h2></div><p>Choose an area you care about. Every contribution—big or small—moves us towards a more sustainable future.</p></div>
-        <div className="pillar-grid">{pillars.map(({icon: Icon,title,text},i)=><article className="pillar-card" key={title}><div className="pillar-top"><span className="pillar-icon"><Icon size={23}/></span><span className="pillar-number">0{i+1}</span></div><h3>{title}</h3><p>{text}</p><a href="#volunteer" aria-label={'Explore '+title}>Explore <ArrowUpRight size={16}/></a></article>)}</div>
-      </section>
+  const InitiativeCards=({items=initiatives})=><div className="pillar-grid">{items.map(({icon:Icon,title,description,benefits,slug},i)=><article className="pillar-card" key={title}><div className="pillar-top"><span className="pillar-icon"><Icon size={23}/></span><span className="pillar-number">0{i+1}</span></div><h3>{title}</h3><p>{description}</p><ul className="benefit-list">{benefits?.slice(0,2).map(b=><li key={b}>{b}</li>)}</ul><button className="inline-link" onClick={()=>go('programs')}>Find programs <ArrowUpRight size={15}/></button></article>)}</div>;
 
-      <section className="split-section" id="volunteer"><div className="split-visual"><div className="visual-circle"><Sprout size={100} strokeWidth={1}/></div><div className="visual-caption"><span>01 / TAKE PART</span><strong>Be part of<br/>something good.</strong></div></div>
-        <div className="split-content"><div className="eyebrow">YOUR TIME CAN CHANGE THINGS</div><h2>Bring your energy.<br/><em>Grow the change.</em></h2><p>Whether you can help for an hour or lead a campaign, your skills can support a cleaner, kinder community.</p>
-          <form className="form-card" onSubmit={applyVolunteer}><h3>Volunteer registration</h3><div className="form-row"><input required placeholder="Full name" value={volunteer.full_name} onChange={e=>setVolunteer({...volunteer,full_name:e.target.value})}/><input required type="email" placeholder="Email address" value={volunteer.email} onChange={e=>setVolunteer({...volunteer,email:e.target.value})}/></div><input placeholder="Interests (e.g. recycling, trees)" value={volunteer.interests} onChange={e=>setVolunteer({...volunteer,interests:e.target.value})}/><div className="form-row"><input placeholder="Skills" value={volunteer.skills} onChange={e=>setVolunteer({...volunteer,skills:e.target.value})}/><input placeholder="Availability" value={volunteer.availability} onChange={e=>setVolunteer({...volunteer,availability:e.target.value})}/></div><button className="btn btn-primary" type="submit">Submit application <ArrowUpRight size={17}/></button></form>
-        </div>
-      </section>
+  const ProgramCards=({items})=><div className="program-grid">{items.map(p=><article className="program-card" key={p.id}><div className="program-image"><span className="program-tag">{p.category||'Community'}</span><span className="program-image-icon"><Sprout size={46}/></span></div><div className="program-body"><div className="eyebrow">{p.status==='example'?'SAMPLE PROGRAM':'COMMUNITY PROGRAM'}</div><h3>{p.title}</h3><p>{p.description}</p><div className="program-meta"><span><MapPin size={14}/>{p.venue||'Venue to be announced'}</span>{p.event_date&&<span><CalendarDays size={14}/>{new Date(p.event_date).toLocaleDateString()}</span>}</div><button className="btn btn-primary" onClick={()=>go('join')}>Get involved <ArrowRight size={16}/></button></div></article>)}</div>;
 
-      <section className="report-section" id="report"><div><div className="eyebrow">NOTICE SOMETHING?</div><h2>Your neighbourhood.<br/><em>Your voice.</em></h2><p>Help bring local environmental concerns into view. Share an issue so it can be reviewed by the community team.</p></div>
-        <form className="form-card report-card" onSubmit={submitReport}><h3>Report an environmental issue</h3><select value={report.category} onChange={e=>setReport({...report,category:e.target.value})}><option>Waste</option><option>Water</option><option>Air quality</option><option>Green spaces</option><option>Other</option></select><input required placeholder="Issue title" value={report.title} onChange={e=>setReport({...report,title:e.target.value})}/><textarea required placeholder="Describe what you noticed" rows="3" value={report.description} onChange={e=>setReport({...report,description:e.target.value})}/><input placeholder="Area or locality (avoid private addresses)" value={report.area} onChange={e=>setReport({...report,area:e.target.value})}/><button className="btn btn-primary" type="submit">Send report <ArrowUpRight size={17}/></button></form>
-      </section>
+  const Home=()=> <><section className="hero"><div className="hero-copy"><div className="eyebrow"><span/> A COMMUNITY FOR A GREENER TOMORROW</div><h1>Together, we can<br/><em>build a greener</em><br/>tomorrow.</h1><p className="hero-lead">A better planet starts with people who care. Discover local environmental action, share your skills and make sustainable living part of everyday life.</p><div className="hero-buttons"><button className="btn btn-primary btn-large" onClick={()=>go('join')}>Join our community <ArrowUpRight size={18}/></button><button className="text-link" onClick={()=>go('programs')}>Explore programs <span>↗</span></button></div><div className="hero-note"><span className="avatar-stack"><i>🌱</i><i>🌍</i><i>💚</i></span><span>Change grows when we grow together.</span></div></div><div className="hero-art"><div className="sun-orb"/><div className="art-label label-top">LIVE SUSTAINABLY</div><div className="leaf-illustration"><TreePine size={180} strokeWidth={0.8}/></div><div className="art-card"><span className="art-card-icon"><Sprout size={20}/></span><div><strong>Every action counts</strong><small>Start where you are.</small></div></div><div className="art-label label-bottom">ONE PLANET · ONE COMMUNITY</div></div></section>
+    <section className="daily-slogan"><div><span className="eyebrow">TODAY’S ENVIRONMENTAL THOUGHT</span><h2>“{slogan}”</h2><small>Daily inspiration · {new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}</small></div><Leaf size={46}/></section>
+    <section className="impact-strip"><div><strong>—</strong><span>Waste collected</span></div><div><strong>—</strong><span>Trees planted</span></div><div><strong>—</strong><span>Volunteers</span></div><div><strong>—</strong><span>Drives conducted</span></div><p>Impact figures will appear here when verified activity data is connected.</p></section>
+    <section className="section"><div className="section-head"><div><div className="eyebrow">WHERE CHANGE BEGINS</div><h2>Find your way to<br/><em>make a difference.</em></h2></div><p>Choose an area you care about. Every contribution—big or small—moves us towards a more sustainable future.</p></div><InitiativeCards/></section>
+    <section className="home-events"><div className="section-head"><div><div className="eyebrow">TAKE PART LOCALLY</div><h2>Good things happen<br/><em>when we show up.</em></h2></div><button className="btn btn-outline" onClick={()=>go('programs')}>View programs <ArrowRight size={16}/></button></div>{events.length?<div className="event-list">{events.slice(0,3).map(ev=><EventRow key={ev.id} ev={ev}/>)}</div>:<div className="empty-state"><CalendarDays size={28}/><h3>New community events are on the way</h3><p>Published events will appear here once an organizer adds them.</p><button className="btn btn-primary" onClick={()=>go('join')}>Register your interest</button></div>}</section>
+    <section className="cta"><div className="cta-leaf"><Leaf size={50}/></div><div><div className="eyebrow">THE FUTURE IS A SHARED PROJECT</div><h2>Let's make good things <em>grow.</em></h2><p>One community. Countless ways to help.</p></div><button className="btn btn-light" onClick={()=>go('join')}>Become a volunteer <ArrowUpRight size={18}/></button></section></>;
 
-      <section className="tools-section" id="tools"><div className="eyebrow">MEASURE YOUR EVERYDAY IMPACT</div><h2>Better habits, <em>one step at a time.</em></h2><div className="tools-grid"><div className="tool-card"><span className="tool-icon"><Calculator/></span><h3>Electricity cost estimator</h3><p>Estimate monthly cost based on your daily electricity use.</p><label>Units used per day <strong>{electricity} kWh</strong></label><input type="range" min="1" max="30" value={electricity} onChange={e=>setElectricity(+e.target.value)}/><div className="estimate"><small>Estimated monthly cost at ₹8/unit</small><strong>₹{(electricity*30*8).toLocaleString('en-IN')}</strong></div></div><div className="tool-card"><span className="tool-icon blue"><Droplets/></span><h3>Water-saving estimator</h3><p>Explore how much water a household could save with mindful use.</p><label>Daily saving target <strong>{water} litres</strong></label><input type="range" min="10" max="300" step="10" value={water} onChange={e=>setWater(+e.target.value)}/><div className="estimate"><small>Potential monthly water savings</small><strong>{(water*30).toLocaleString('en-IN')} L</strong></div></div></div><p className="disclaimer">Estimates are illustrative. Actual bills and savings depend on local tariffs and usage.</p></section>
+  const EventRow=({ev})=><article className="event-row"><div className="event-date"><strong>{new Date(ev.event_date).getDate()}</strong><span>{new Date(ev.event_date).toLocaleDateString(undefined,{month:'short'})}</span></div><div><h3>{ev.title||ev.programs?.title}</h3><p>{ev.description||ev.programs?.category||'Community environmental activity'}</p><small><MapPin size={13}/>{ev.venue||'Venue to be announced'}</small></div><button className="btn btn-outline" onClick={()=>registerEvent(ev.id)}>Register <ArrowUpRight size={15}/></button></article>;
 
-      <section className="cta"><div className="cta-leaf"><Leaf size={50}/></div><div><div className="eyebrow">THE FUTURE IS A SHARED PROJECT</div><h2>Let's make good things <em>grow.</em></h2><p>One community. Countless ways to help.</p></div><button className="btn btn-light" onClick={()=>setAuthOpen(true)}>Join the community <ArrowUpRight size={18}/></button></section>
-    </main>
-    <footer><a className="brand footer-brand" href="#"><span className="brand-mark"><Leaf size={20}/></span>eco<span>hub</span></a><p>Thoughtful living. Collective action. A greener tomorrow.</p><span>© {new Date().getFullYear()} EcoHub</span></footer>
+  const Initiatives=()=> <PageHero eyebrow="OUR AREAS OF ACTION" title={<>One planet.<br/><em>Many ways to help.</em></>} intro="Explore practical sustainability initiatives and discover how your time, knowledge and everyday choices can support positive change." ><InitiativeCards/><div className="info-banner"><Globe2/><div><h3>Start with what matters to you</h3><p>Choose an initiative, find a local program and take your first step with the community.</p></div><button className="btn btn-primary" onClick={()=>go('programs')}>Explore programs</button></div></PageHero>;
 
-    {notice && <div className="toast" role="status"><CheckCircle2 size={18}/>{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss">×</button></div>}
-    {authOpen && <div className="modal-backdrop" onClick={()=>setAuthOpen(false)}><div className="auth-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setAuthOpen(false)} aria-label="Close"><X/></button><div className="eyebrow">WELCOME TO ECOHUB</div><h2>{authMode==='login'?'Good to see you.':'Join the movement.'}</h2><p>Sign in or create an account to take part in community action.</p><form onSubmit={authenticate}><input required type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)}/><input required minLength="6" type="password" placeholder="Password (at least 6 characters)" value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn btn-primary" type="submit">{authMode==='login'?'Sign in':'Create account'}</button></form><button className="switch-auth" onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}>{authMode==='login'?'New here? Create an account':'Already registered? Sign in'}</button></div></div>}
-  </div>;
+  const Programs=()=> <PageHero eyebrow="COMMUNITY PROGRAMS & CLEANLINESS DRIVES" title={<>Make change<br/><em>happen together.</em></>} intro="Discover community activities and register your interest. Event details shown here are published by EcoHub organizers."><div className="filter-bar"><div className="search-box"><Search size={17}/><input placeholder="Search programs..." value={query} onChange={e=>setQuery(e.target.value)}/></div><select value={category} onChange={e=>setCategory(e.target.value)}><option>All</option>{[...new Set((programs.length?programs:samplePrograms).map(p=>p.category).filter(Boolean))].map(c=><option key={c}>{c}</option>)}</select></div><ProgramCards items={filteredPrograms}/><div className="subsection-head"><div className="eyebrow">UPCOMING EVENTS</div><h2>Save a date. <em>Join the action.</em></h2></div>{events.length?<div className="event-list">{events.map(ev=><EventRow key={ev.id} ev={ev}/>)}</div>:<div className="empty-state"><CalendarDays size={28}/><h3>No published upcoming events yet</h3><p>Event dates, venues and registration links will appear here after an organizer publishes them. You can still register your interest in volunteering.</p><button className="btn btn-primary" onClick={()=>go('join')}>Join as a volunteer</button></div>}</PageHero>;
+
+  const Join=()=> <PageHero eyebrow="BECOME PART OF THE CHANGE" title={<>Your community.<br/><em>Your impact.</em></>} intro="Share what you care about and how you would like to contribute. You can also use the organization’s Google Form if it has been configured."><div className="join-layout"><div className="join-copy"><div className="join-icon"><HandHeart size={35}/></div><h2>There’s a place for <em>everyone.</em></h2><p>Whether you are a student, working professional, educator or community member, your time and ideas can help environmental initiatives grow.</p><ul className="check-list"><li>Participate in cleanliness drives</li><li>Support recycling and awareness activities</li><li>Share skills and local knowledge</li><li>Help build stronger community programs</li></ul><div className="privacy-note"><ShieldCheck size={18}/><span>Only share information needed to coordinate volunteering. Do not submit sensitive personal information.</span></div></div><div className="form-card join-form"><h3>Volunteer registration</h3><form onSubmit={submitVolunteer}><div className="form-row"><input required placeholder="Full name" value={volunteer.full_name} onChange={e=>setVolunteer({...volunteer,full_name:e.target.value})}/><input required type="email" placeholder="Email address" value={volunteer.email} onChange={e=>setVolunteer({...volunteer,email:e.target.value})}/></div><div className="form-row"><input placeholder="Contact number" value={volunteer.contact_number} onChange={e=>setVolunteer({...volunteer,contact_number:e.target.value})}/><input required placeholder="City and location" value={volunteer.city} onChange={e=>setVolunteer({...volunteer,city:e.target.value})}/></div><label className="field-label">Areas of interest</label><div className="interest-options">{['Waste management','Recycling','Renewable energy','Water conservation','Food waste','Tree plantation','Cleanliness drives'].map(x=><label key={x}><input type="checkbox" checked={volunteer.interests.includes(x)} onChange={e=>setVolunteer({...volunteer,interests:e.target.checked?[...volunteer.interests,x]:volunteer.interests.filter(v=>v!==x)})}/>{x}</label>)}</div><input placeholder="Skills and experience" value={volunteer.skills} onChange={e=>setVolunteer({...volunteer,skills:e.target.value})}/><input placeholder="Preferred community programs" value={volunteer.preferred_programs} onChange={e=>setVolunteer({...volunteer,preferred_programs:e.target.value})}/><input placeholder="Availability (days / times)" value={volunteer.availability} onChange={e=>setVolunteer({...volunteer,availability:e.target.value})}/><label className="checkbox-line"><input type="checkbox" checked={volunteer.cleanliness_drives} onChange={e=>setVolunteer({...volunteer,cleanliness_drives:e.target.checked})}/> I am willing to participate in cleanliness drives</label><button className="btn btn-primary" disabled={busy}>{busy?'Submitting…':'Submit volunteer registration'} <ArrowUpRight size={16}/></button></form>{GOOGLE_FORM_EMBED_URL?<div className="google-form"><h3>Or register using our Google Form</h3><iframe title="EcoHub volunteer registration Google Form" src={GOOGLE_FORM_EMBED_URL} loading="lazy"/></div>:<div className="google-placeholder"><strong>Google Form integration</strong><p>To enable the external form, add its published embed URL in <code>src/config.js</code>. A public form link can also be configured there.</p>{GOOGLE_FORM_PUBLIC_URL&&<a className="btn btn-outline" href={GOOGLE_FORM_PUBLIC_URL} target="_blank" rel="noreferrer">Open Google Form <ArrowUpRight size={15}/></a>}</div>}</div></div><div className="welcome-banner"><Sprout/><div><h3>Thank you for choosing to make a difference.</h3><p>After submitting, watch your email for any follow-up instructions from the EcoHub team.</p></div></div></PageHero>;
+
+  const Dashboard=()=> <PageHero eyebrow="YOUR ECOHUB SPACE" title={<>Your actions.<br/><em>Your journey.</em></>} intro="Keep track of your community participation and the updates connected to your account.">{!user?<div className="empty-state"><Users size={30}/><h3>Sign in to view your volunteer dashboard</h3><p>Your registrations, event sign-ups and reports will be shown here.</p><button className="btn btn-primary" onClick={()=>setAuthOpen(true)}>Sign in</button></div>:<><div className="dashboard-welcome"><div className="profile-avatar">{(profile?.full_name||user.email||'E').slice(0,1).toUpperCase()}</div><div><span className="eyebrow">WELCOME BACK</span><h2>{profile?.full_name||user.user_metadata?.full_name||user.email}</h2><p>{profile?.role||'Community member'} · {user.email}</p></div><button className="btn btn-outline" onClick={()=>go('join')}>Update volunteer details</button></div><div className="dashboard-stats"><Stat icon={CalendarDays} label="Event registrations" value={registrations.length}/><Stat icon={HandHeart} label="Volunteer applications" value={applications.length}/><Stat icon={ClipboardList} label="Reports submitted" value={reports.length}/><Stat icon={Award} label="Verified achievements" value="—"/></div><div className="dashboard-columns"><div className="dashboard-panel"><h3>Registered events</h3>{registrations.length?registrations.map(r=><div className="mini-row" key={r.id}><CalendarDays/><div><strong>{r.events?.title||'Community event'}</strong><small>{r.events?.event_date?new Date(r.events.event_date).toLocaleDateString():'Date to be announced'}</small></div><span>{r.status||'Registered'}</span></div>):<p className="muted">Your event registrations will appear here.</p>}</div><div className="dashboard-panel"><h3>Volunteer applications</h3>{applications.length?applications.map(a=><div className="mini-row" key={a.id}><HandHeart/><div><strong>Volunteer registration</strong><small>{new Date(a.created_at).toLocaleDateString()}</small></div><span>{a.status}</span></div>):<p className="muted">No volunteer applications yet.</p>}<h3 className="panel-subtitle">Environmental reports</h3>{reports.length?reports.map(r=><div className="mini-row" key={r.id}><ClipboardList/><div><strong>{r.title}</strong><small>{r.category}</small></div><span>{r.status}</span></div>):<p className="muted">No reports submitted yet.</p>}</div></div></>}</PageHero>;
+
+  const About=()=> <PageHero eyebrow="ABOUT ECOHUB" title={<>A greener future<br/><em>is a shared effort.</em></>} intro="EcoHub is a community-first platform designed to make environmental participation easier to discover, organize and sustain."><div className="about-grid"><article><span className="pillar-icon"><Globe2/></span><h3>Our vision</h3><p>Communities where sustainable choices are accessible, practical and part of everyday life.</p></article><article><span className="pillar-icon"><Sprout/></span><h3>Our mission</h3><p>Connect people, volunteers and organizations with meaningful environmental initiatives.</p></article><article><span className="pillar-icon"><Users/></span><h3>Why community matters</h3><p>Collective participation helps local knowledge, shared responsibility and consistent action grow.</p></article></div><div className="about-story"><div className="about-art"><TreePine size={110}/></div><div><div className="eyebrow">OUR APPROACH</div><h2>Make participation <em>simple and meaningful.</em></h2><p>EcoHub brings discovery, volunteering, event registration and contribution tracking into one accessible experience. The platform is designed to grow with local communities and environmental partners.</p><p>We believe progress should be transparent. Impact statistics and achievements should be based on verified records—not invented numbers or unverified claims.</p></div></div></PageHero>;
+
+  const Contact=()=> <PageHero eyebrow="LET’S CONNECT" title={<>Have an idea?<br/><em>We’d love to hear.</em></>} intro="Share a question, suggestion or partnership idea with the EcoHub team."><div className="contact-layout"><div className="contact-details"><div className="contact-item"><Mail/><div><strong>Email</strong><a href={'mailto:'+CONTACT_EMAIL}>{CONTACT_EMAIL}</a></div></div><div className="contact-item"><MapPin/><div><strong>Location</strong><span>Community-based · Location details to be added</span></div></div><div className="contact-item"><Users/><div><strong>Community partnerships</strong><span>Schools, NGOs, local groups and volunteers are welcome.</span></div></div><div className="map-placeholder"><MapPin size={30}/><strong>Community map</strong><span>Add an organization location or map embed when available.</span></div></div><form className="form-card contact-form" onSubmit={submitContact}><h3>Send us a message</h3><input required placeholder="Your name" value={contact.name} onChange={e=>setContact({...contact,name:e.target.value})}/><input required type="email" placeholder="Email address" value={contact.email} onChange={e=>setContact({...contact,email:e.target.value})}/><input required placeholder="Subject" value={contact.subject} onChange={e=>setContact({...contact,subject:e.target.value})}/><textarea required rows="5" placeholder="Your message or suggestion" value={contact.message} onChange={e=>setContact({...contact,message:e.target.value})}/><button className="btn btn-primary">Send message <ArrowUpRight size={16}/></button></form></div></PageHero>;
+
+  const Admin=()=> <PageHero eyebrow="ORGANIZER WORKSPACE" title={<>Community<br/><em>management.</em></>} intro="Organizer tools for reviewing activity and publishing environmental programs.">{!isAdmin?<div className="empty-state"><ShieldCheck/><h3>Organizer access required</h3><p>This area is restricted to accounts assigned the organizer or admin role in Supabase.</p></div>:<div className="dashboard-columns"><div className="dashboard-panel"><h3>Program management</h3><p>Manage published programs and events in the Supabase dashboard. Admin CRUD forms can be added after the organization’s approval workflow is finalized.</p><a className="btn btn-primary" href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">Open Supabase <ArrowUpRight size={15}/></a></div><div className="dashboard-panel"><h3>Community overview</h3><p>Program count: {programs.length}</p><p>Upcoming events: {events.length}</p><p>Volunteer applications shown in member dashboards are private to each account. Use audited admin policies before exposing organization-wide records.</p></div></div>}</PageHero>;
+
+  function PageHero({eyebrow,title,intro,children}){return <section className="page-shell"><div className="page-hero"><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{intro}</p></div><div className="page-content">{children}</div></section>;}
+  function Stat({icon:Icon,label,value}){return <div className="stat-card"><Icon/><strong>{value}</strong><span>{label}</span></div>;}
+
+  const pages={home:<Home/>,initiatives:<Initiatives/>,programs:<Programs/>,join:<Join/>,dashboard:<Dashboard/>,about:<About/>,contact:<Contact/>,admin:<Admin/>};
+  return <div className={dark?'app dark':'app'}><Header/><main>{pages[route]||<Home/>}</main><Footer/>{notice&&<div className="toast" role="status"><CheckCircle2 size={18}/>{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss">×</button></div>}{authOpen&&<div className="modal-backdrop" onClick={()=>setAuthOpen(false)}><div className="auth-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setAuthOpen(false)} aria-label="Close"><X/></button><div className="eyebrow">WELCOME TO ECOHUB</div><h2>{authMode==='login'?'Good to see you.':'Join the movement.'}</h2><p>Sign in or create an account to take part in community action.</p><form onSubmit={authenticate}>{authMode==='signup'&&<input required placeholder="Full name" value={fullName} onChange={e=>setFullName(e.target.value)}/>}<input required type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)}/><input required minLength="8" type="password" placeholder="Password (at least 8 characters)" value={password} onChange={e=>setPassword(e.target.value)}/><button className="btn btn-primary" disabled={busy}>{busy?'Please wait…':authMode==='login'?'Sign in':'Create account'}</button></form><button className="switch-auth" onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}>{authMode==='login'?'New here? Create an account':'Already registered? Sign in'}</button></div></div>}</div>;
 }
 
 createRoot(document.getElementById('root')).render(<App/>);
