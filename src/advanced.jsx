@@ -47,7 +47,8 @@ export function AdvancedHub({user,isAdmin,setNotice,go}) {
   const [assistantQuestion,setAssistantQuestion]=useState('');
   const [assistantAnswer,setAssistantAnswer]=useState('');
   const [reportPhoto,setReportPhoto]=useState(null);
-  const [marketPhoto,setMarketPhoto]=useState(null);\n  const [galleryPhoto,setGalleryPhoto]=useState(null);
+  const [marketPhoto,setMarketPhoto]=useState(null);
+  const [galleryPhoto,setGalleryPhoto]=useState(null);
   const [filters,setFilters]=useState({place:'all',category:'all'});
   const t=copy[lang];
 
