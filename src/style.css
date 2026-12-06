@@ -26,3 +26,11 @@
 .report-form input:focus,.report-form select:focus,.report-form textarea:focus{outline:2px solid #9db78c;outline-offset:1px}
 .app.dark .report-form select,.app.dark .report-form input,.app.dark .report-form textarea{background:#14251c;color:#e7eee3;border-color:#45624a}
 @media(max-width:650px){.report-form{grid-template-columns:1fr}.report-form textarea,.report-form button{grid-column:auto}}
+
+
+/* Keyboard accessibility and motion preferences */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #c58c2b;outline-offset:3px}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;background:#173f2d;color:#fff;padding:10px 14px}
+.skip-link:focus{top:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.install-app-button{white-space:nowrap}
