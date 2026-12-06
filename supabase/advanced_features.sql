@@ -370,3 +370,104 @@ as $ecohub_summary$
   );
 $ecohub_summary$;
 grant execute on function public.get_my_eco_summary() to authenticated;
+
+
+-- Preference-aware in-app notifications. These are database records, not push
+-- notifications or email; delivery channels can be connected separately.
+create or replace function public.create_eco_notification(
+  p_user_id uuid,
+  p_title text,
+  p_message text,
+  p_category text,
+  p_preference_key text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $ecohub_notify$
+begin
+  insert into public.eco_notifications(user_id,title,message,category)
+  select p_user_id,p_title,p_message,p_category
+  from public.profiles
+  where id=p_user_id
+    and coalesce(notification_preferences->>p_preference_key,'true') <> 'false';
+end;
+$ecohub_notify$;
+
+create or replace function public.notify_event_registration()
+returns trigger language plpgsql security definer set search_path = public
+as $ecohub_event_notice$
+declare event_title text;
+begin
+  if new.status='registered' then
+    select title into event_title from public.events where id=new.event_id;
+    perform public.create_eco_notification(new.user_id,'Registration confirmed',coalesce(event_title,'Your EcoHub event')||' registration is confirmed.','event','events');
+  end if;
+  return new;
+end;
+$ecohub_event_notice$;
+drop trigger if exists eco_notify_event_registration on public.event_registrations;
+create trigger eco_notify_event_registration after insert on public.event_registrations
+for each row execute function public.notify_event_registration();
+
+create or replace function public.notify_application_status()
+returns trigger language plpgsql security definer set search_path = public
+as $ecohub_application_notice$
+begin
+  if new.status is distinct from old.status then
+    perform public.create_eco_notification(new.user_id,'Volunteer application update','Your volunteer application status is now: '||new.status||'.','community','community');
+  end if;
+  return new;
+end;
+$ecohub_application_notice$;
+drop trigger if exists eco_notify_application_status on public.volunteer_applications;
+create trigger eco_notify_application_status after update of status on public.volunteer_applications
+for each row execute function public.notify_application_status();
+
+create or replace function public.notify_report_status()
+returns trigger language plpgsql security definer set search_path = public
+as $ecohub_report_notice$
+begin
+  if new.status is distinct from old.status then
+    perform public.create_eco_notification(new.user_id,'Environmental report update','Your report "'||new.title||'" is now: '||new.status||'.','report','community');
+  end if;
+  return new;
+end;
+$ecohub_report_notice$;
+drop trigger if exists eco_notify_report_status on public.environmental_reports;
+create trigger eco_notify_report_status after update of status on public.environmental_reports
+for each row execute function public.notify_report_status();
+
+create or replace function public.notify_challenge_review()
+returns trigger language plpgsql security definer set search_path = public
+as $ecohub_challenge_notice$
+declare challenge_title text;
+begin
+  if new.status is distinct from old.status then
+    select title into challenge_title from public.eco_challenges where id=new.challenge_id;
+    perform public.create_eco_notification(new.user_id,'Challenge evidence reviewed',coalesce(challenge_title,'Your challenge')||' evidence was '||new.status||'.','challenge','challenges');
+  end if;
+  return new;
+end;
+$ecohub_challenge_notice$;
+drop trigger if exists eco_notify_challenge_review on public.challenge_completions;
+create trigger eco_notify_challenge_review after update of status on public.challenge_completions
+for each row execute function public.notify_challenge_review();
+
+create or replace function public.notify_published_announcement()
+returns trigger language plpgsql security definer set search_path = public
+as $ecohub_announcement_notice$
+begin
+  if new.published = true and (tg_op='INSERT' or old.published is distinct from true) then
+    insert into public.eco_notifications(user_id,title,message,category)
+    select id,new.title,new.body,'community'
+    from public.profiles
+    where coalesce(notification_preferences->>'community','true') <> 'false';
+  end if;
+  return new;
+end;
+$ecohub_announcement_notice$;
+drop trigger if exists eco_notify_published_announcement on public.eco_announcements;
+create trigger eco_notify_published_announcement after insert or update of published on public.eco_announcements
+for each row execute function public.notify_published_announcement();
