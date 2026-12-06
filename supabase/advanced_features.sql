@@ -366,7 +366,8 @@ as $ecohub_summary$
     'volunteer_hours', coalesce((select sum(quantity) from public.contribution_records where user_id=auth.uid() and verified=true and lower(activity) like '%volunteer%hour%'),0),
     'trees_planted', coalesce((select sum(quantity) from public.contribution_records where user_id=auth.uid() and verified=true and lower(activity) like '%tree%'),0),
     'waste_recycled', coalesce((select sum(quantity) from public.contribution_records where user_id=auth.uid() and verified=true and lower(activity) like '%recycl%'),0),
-    'water_saved', coalesce((select sum(quantity) from public.contribution_records where user_id=auth.uid() and verified=true and lower(activity) like '%water%'),0)
+    'water_saved', coalesce((select sum(quantity) from public.contribution_records where user_id=auth.uid() and verified=true and lower(activity) like '%water%'),0),
+    'programs_attended', coalesce((select count(*) from public.event_registrations where user_id=auth.uid() and status='attended'),0)
   );
 $ecohub_summary$;
 grant execute on function public.get_my_eco_summary() to authenticated;
