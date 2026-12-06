@@ -27,13 +27,11 @@ begin
   if (select count(*) from public.eco_points_ledger where user_id='11111111-1111-4111-8111-111111111111') <> 0 then
     raise exception 'TEST FAILED: pending challenge earned points';
   end if;
-  begin
-    update public.challenge_completions set status='approved',reviewed_by='11111111-1111-4111-8111-111111111111'
-    where user_id='11111111-1111-4111-8111-111111111111';
-    raise exception 'TEST FAILED: volunteer approved own challenge evidence';
-  exception when others then
-    if sqlerrm like 'TEST FAILED:%' then raise; end if;
-  end;
+  update public.challenge_completions set status='approved',reviewed_by='11111111-1111-4111-8111-111111111111'
+  where user_id='11111111-1111-4111-8111-111111111111';
+  if (select status from public.challenge_completions where user_id='11111111-1111-4111-8111-111111111111') <> 'pending' then
+    raise exception 'TEST FAILED: volunteer changed their own challenge review status';
+  end if;
 end;
 $$;
 
