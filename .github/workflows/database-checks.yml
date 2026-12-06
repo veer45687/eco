@@ -73,9 +73,9 @@ jobs:
           RETURNS uuid
           LANGUAGE sql
           STABLE
-          AS $$
+          AS $auth_uid$
             SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
-          $;
+          $auth_uid$;
           GRANT USAGE ON SCHEMA auth TO anon, authenticated;
           SQL
       - name: Apply schema
