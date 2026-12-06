@@ -71,7 +71,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $ecohub_guard$
 declare
   target_event public.events%rowtype;
   active_registrations integer;
@@ -107,7 +107,7 @@ begin
 
   return new;
 end;
-$;
+$ecohub_guard$;
 
 drop trigger if exists enforce_event_registration on public.event_registrations;
 create trigger enforce_event_registration
