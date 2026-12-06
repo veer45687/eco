@@ -88,3 +88,8 @@
 .eco-gallery-photo{display:block;width:100%;max-height:210px;object-fit:cover;margin-bottom:12px}
 .marketplace-thumb{width:56px;height:56px;object-fit:cover;border-radius:4px;flex-shrink:0}
 .marketplace-row>span{align-items:center}
+
+.eco-leaflet-map{height:360px;width:100%;margin:16px 0;border:1px solid #dce6d8;overflow:hidden;z-index:0}
+.eco-leaflet-map .leaflet-container{font:11px 'DM Sans';z-index:0}
+.eco-leaflet-map .leaflet-popup-content-wrapper{border-radius:4px}
+.app.dark .eco-leaflet-map{border-color:#45624a}
