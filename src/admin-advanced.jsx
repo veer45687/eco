@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useState} from 'react';
 import {supabase} from './lib/supabase';
-import {Activity, Award, Bell, CheckCircle2, ClipboardCheck, Flag, MapPin, Megaphone, ShieldCheck, Sprout, Users} from 'lucide-react';
+import {Activity, Award, Camera, CalendarDays, ClipboardCheck, Flag, MapPin, Megaphone, Recycle, ShieldCheck, Sprout, Users} from 'lucide-react';
 
 export function AdminAdvanced({user,setNotice}){
   const [data,setData]=useState({challenges:[],submissions:[],reports:[],listings:[],groups:[],gallery:[],registrations:[]});
