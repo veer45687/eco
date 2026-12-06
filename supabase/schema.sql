@@ -176,5 +176,28 @@ create policy "Anyone can send a contact message" on public.contact_messages for
 drop policy if exists "Organizers read contact messages" on public.contact_messages;
 create policy "Organizers read contact messages" on public.contact_messages for select to authenticated using (public.has_ecohub_role(array['admin','organizer']));
 
+-- Backfill profiles for accounts that existed before this schema was installed.
+insert into public.profiles (id, full_name)
+select id, coalesce(raw_user_meta_data->>'full_name','')
+from auth.users
+on conflict (id) do nothing;
+
+create or replace function public.get_public_impact()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select jsonb_build_object(
+    'verified_actions', (select count(*) from public.contribution_records where verified = true),
+    'tree_records', (select count(*) from public.contribution_records where verified = true and lower(activity) like '%tree%'),
+    'waste_records', (select count(*) from public.contribution_records where verified = true and lower(activity) like '%waste%'),
+    'approved_volunteers', (select count(*) from public.volunteer_applications where status = 'approved')
+  );
+$;
+
+grant execute on function public.get_public_impact() to anon, authenticated;
+
 -- Add the first admin safely after creating your account, by running:
 -- update public.profiles set role = 'admin' where id = 'YOUR_AUTH_USER_UUID';
