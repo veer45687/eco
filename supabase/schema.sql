@@ -64,6 +64,56 @@ create table if not exists public.event_registrations (
   unique(event_id,user_id)
 );
 
+-- Serialize registrations per event and enforce publication, timing and capacity
+-- in the database (not only in the browser).
+create or replace function public.guard_event_registration()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  target_event public.events%rowtype;
+  active_registrations integer;
+begin
+  if new.status <> 'registered' then
+    return new;
+  end if;
+
+  select * into target_event
+  from public.events
+  where id = new.event_id
+  for update;
+
+  if not found or target_event.published is not true then
+    raise exception 'This event is not open for registration.';
+  end if;
+
+  if target_event.event_date <= now() then
+    raise exception 'Registration for this event has closed.';
+  end if;
+
+  if target_event.capacity is not null then
+    select count(*) into active_registrations
+    from public.event_registrations
+    where event_id = new.event_id
+      and status <> 'cancelled'
+      and id <> new.id;
+
+    if active_registrations >= target_event.capacity then
+      raise exception 'This event has reached its registration capacity.';
+    end if;
+  end if;
+
+  return new;
+end;
+$;
+
+drop trigger if exists enforce_event_registration on public.event_registrations;
+create trigger enforce_event_registration
+before insert or update of event_id, status on public.event_registrations
+for each row execute function public.guard_event_registration();
+
 create table if not exists public.volunteer_applications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -148,7 +198,17 @@ drop policy if exists "Users read own event registrations" on public.event_regis
 drop policy if exists "Users create own event registrations" on public.event_registrations;
 drop policy if exists "Organizers manage event registrations" on public.event_registrations;
 create policy "Users read own event registrations" on public.event_registrations for select to authenticated using (auth.uid() = user_id or public.has_ecohub_role(array['admin','organizer']));
-create policy "Users create own event registrations" on public.event_registrations for insert to authenticated with check (auth.uid() = user_id);
+create policy "Users create own event registrations" on public.event_registrations
+for insert to authenticated
+with check (
+  auth.uid() = user_id
+  and exists (
+    select 1 from public.events e
+    where e.id = event_registrations.event_id
+      and e.published = true
+      and e.event_date > now()
+  )
+);
 create policy "Organizers manage event registrations" on public.event_registrations for all to authenticated using (public.has_ecohub_role(array['admin','organizer'])) with check (public.has_ecohub_role(array['admin','organizer']));
 
 drop policy if exists "Users manage own volunteer applications" on public.volunteer_applications;
@@ -176,6 +236,26 @@ drop policy if exists "Anyone can send a contact message" on public.contact_mess
 create policy "Anyone can send a contact message" on public.contact_messages for insert with check (true);
 drop policy if exists "Organizers read contact messages" on public.contact_messages;
 create policy "Organizers read contact messages" on public.contact_messages for select to authenticated using (public.has_ecohub_role(array['admin','organizer']));
+
+-- Indexes for the common listing, dashboard and organizer queries.
+create index if not exists programs_published_created_idx
+  on public.programs (published, created_at desc);
+create index if not exists events_published_date_idx
+  on public.events (published, event_date);
+create index if not exists event_registrations_user_created_idx
+  on public.event_registrations (user_id, created_at desc);
+create index if not exists event_registrations_event_status_idx
+  on public.event_registrations (event_id, status);
+create index if not exists volunteer_applications_user_created_idx
+  on public.volunteer_applications (user_id, created_at desc);
+create index if not exists volunteer_applications_status_created_idx
+  on public.volunteer_applications (status, created_at desc);
+create index if not exists environmental_reports_user_created_idx
+  on public.environmental_reports (user_id, created_at desc);
+create index if not exists environmental_reports_status_created_idx
+  on public.environmental_reports (status, created_at desc);
+create index if not exists contribution_records_verified_activity_idx
+  on public.contribution_records (verified, activity);
 
 -- Backfill profiles for accounts that existed before this schema was installed.
 insert into public.profiles (id, full_name)
