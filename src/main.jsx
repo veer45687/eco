@@ -43,6 +43,7 @@ function App() {
   const [authMode,setAuthMode] = useState('login');
   const [menuOpen,setMenuOpen] = useState(false);
   const [dark,setDark] = useState(false);
+  const [installPrompt,setInstallPrompt] = useState(null);
   const [notice,setNotice] = useState('');
   const [email,setEmail] = useState('');
   const [password,setPassword] = useState('');
@@ -72,6 +73,19 @@ function App() {
   useEffect(()=>{ if(user) loadAccount(); else {setProfile(null);setRegistrations([]);setApplications([]);setReports([]);} },[user]);
   useEffect(()=>{ loadPrograms(); loadImpact(); },[]);
   useEffect(()=>{ if(notice){const t=setTimeout(()=>setNotice(''),5000);return()=>clearTimeout(t);} },[notice]);
+  useEffect(()=>{
+    if(!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+    const register=()=>navigator.serviceWorker.register(import.meta.env.BASE_URL+'sw.js',{scope:import.meta.env.BASE_URL}).catch(()=>{});
+    if(document.readyState==='complete') register();
+    else window.addEventListener('load',register,{once:true});
+    return()=>window.removeEventListener('load',register);
+  },[]);
+  useEffect(()=>{
+    const capture=(event)=>{event.preventDefault();setInstallPrompt(event);};
+    window.addEventListener('beforeinstallprompt',capture);
+    return()=>window.removeEventListener('beforeinstallprompt',capture);
+  },[]);
+  async function installEcoHub(){if(!installPrompt)return;await installPrompt.prompt();setInstallPrompt(null);}
 
   async function loadImpact(){
     if(!supabase)return; const {data,error}=await supabase.rpc('get_public_impact'); if(!error)setImpact(data);
@@ -189,9 +203,9 @@ function App() {
   useEffect(()=>{if(isAdmin)loadAdminData();else{setAdminApplications([]);setAdminReports([]);}},[isAdmin,user]);
 
   const link=(label,path)=> <a href={'#/'+path} className={route===path?'active':''} onClick={e=>{e.preventDefault();go(path);}}>{label}</a>;
-  const Header=()=> <header className="nav"><a className="brand" href="#/home" onClick={e=>{e.preventDefault();go('home');}}><span className="brand-mark"><Leaf size={22}/></span>eco<span>hub</span></a><nav className={menuOpen?'nav-links open':'nav-links'}>{link('Home','home')}{link('Initiatives','initiatives')}{link('Programs & Drives','programs')}{link('Join Community','join')}{link('About','about')}{link('Contact','contact')}{user&&link('Dashboard','dashboard')}{isAdmin&&link('Admin','admin')}</nav><div className="nav-actions"><button className="icon-button" onClick={()=>setDark(!dark)} aria-label="Toggle theme">{dark?<SunMedium size={18}/>:<Moon size={18}/>}</button>{user?<button className="btn btn-outline" onClick={signOut}><LogOut size={15}/> Sign out</button>:<button className="btn btn-primary" onClick={()=>setAuthOpen(true)}><LogIn size={15}/> Sign in</button>}<button className="menu-toggle" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen?<X/>:<Menu/>}</button></div></header>;
+  const Header=()=> <header className="nav"><a className="brand" href="#/home" onClick={e=>{e.preventDefault();go('home');}}><span className="brand-mark"><Leaf size={22}/></span>eco<span>hub</span></a><nav className={menuOpen?'nav-links open':'nav-links'}>{link('Home','home')}{link('Initiatives','initiatives')}{link('Programs & Drives','programs')}{link('Join Community','join')}{link('About','about')}{link('Contact','contact')}{user&&link('Dashboard','dashboard')}{isAdmin&&link('Admin','admin')}</nav><div className="nav-actions"><button className="icon-button" onClick={()=>setDark(!dark)} aria-label="Toggle theme">{dark?<SunMedium size={18}/>:<Moon size={18}/>}</button>{installPrompt&&<button className="btn btn-outline install-app-button" onClick={installEcoHub}>Install app</button>}{user?<button className="btn btn-outline" onClick={signOut}><LogOut size={15}/> Sign out</button>:<button className="btn btn-primary" onClick={()=>setAuthOpen(true)}><LogIn size={15}/> Sign in</button>}<button className="menu-toggle" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen?<X/>:<Menu/>}</button></div></header>;
 
-  const Footer=()=> <footer className="footer"><div><a className="brand footer-brand" href="#/home" onClick={e=>{e.preventDefault();go('home');}}><span className="brand-mark"><Leaf size={20}/></span>eco<span>hub</span></a><p>Connecting people with practical ways to care for our shared planet.</p><div className="socials">{SOCIAL_LINKS.instagram&&<a href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram/></a>}{SOCIAL_LINKS.facebook&&<a href={SOCIAL_LINKS.facebook} target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook/></a>}{CONTACT_EMAIL&&<a href={'mailto:'+CONTACT_EMAIL} aria-label="Email"><Mail/></a>}</div></div><div><strong>Explore</strong>{link('Initiatives','initiatives')}{link('Community programs','programs')}{link('Join as volunteer','join')}</div><div><strong>EcoHub</strong>{link('About us','about')}{link('Contact','contact')}{user&&link('Volunteer dashboard','dashboard')}</div><div><strong>Get involved</strong><p>Bring your time, ideas and energy to local environmental action.</p><button className="btn btn-light" onClick={()=>go('join')}>Join the community <ArrowUpRight size={16}/></button></div><small className="copyright">© {new Date().getFullYear()} EcoHub. Built for a more sustainable future.</small></footer>;
+  const Footer=()=> <footer className="footer"><div><a className="brand footer-brand" href="#/home" onClick={e=>{e.preventDefault();go('home');}}><span className="brand-mark"><Leaf size={20}/></span>eco<span>hub</span></a><p>Connecting people with practical ways to care for our shared planet.</p><div className="socials">{SOCIAL_LINKS.instagram&&<a href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram/></a>}{SOCIAL_LINKS.facebook&&<a href={SOCIAL_LINKS.facebook} target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook/></a>}{CONTACT_EMAIL&&<a href={'mailto:'+CONTACT_EMAIL} aria-label="Email"><Mail/></a>}</div></div><div><strong>Explore</strong>{link('Initiatives','initiatives')}{link('Community programs','programs')}{link('Join as volunteer','join')}</div><div><strong>EcoHub</strong>{link('About us','about')}{link('Contact','contact')}{user&&link('Volunteer dashboard','dashboard')}<a href={import.meta.env.BASE_URL+'offline-learning.html'}>Offline learning guide</a></div><div><strong>Get involved</strong><p>Bring your time, ideas and energy to local environmental action.</p><button className="btn btn-light" onClick={()=>go('join')}>Join the community <ArrowUpRight size={16}/></button></div><small className="copyright">© {new Date().getFullYear()} EcoHub. Built for a more sustainable future.</small></footer>;
 
   const InitiativeCards=({items=initiatives})=><div className="pillar-grid">{items.map(({icon:Icon,title,description,benefits,slug},i)=><article className="pillar-card" key={title}><div className="pillar-top"><span className="pillar-icon"><Icon size={23}/></span><span className="pillar-number">0{i+1}</span></div><h3>{title}</h3><p>{description}</p><ul className="benefit-list">{benefits?.slice(0,2).map(b=><li key={b}>{b}</li>)}</ul><button className="inline-link" onClick={()=>go('programs')}>Find programs <ArrowUpRight size={15}/></button></article>)}</div>;
 
