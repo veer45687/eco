@@ -126,7 +126,7 @@ alter table public.contribution_records enable row level security;
 alter table public.contact_messages enable row level security;
 
 -- Profiles: users can view their own profile. Role changes are reserved for trusted SQL/admin operations.
-drop policy if exists "Users can read own profile" on public.profiles;
+drop policy if exists "Users can create own profile" on public.profiles;\ndrop policy if exists "Users can read own profile" on public.profiles;
 create policy "Users can read own profile" on public.profiles for select to authenticated using (auth.uid() = id or public.has_ecohub_role(array['admin','organizer']));
 drop policy if exists "Users can update own profile" on public.profiles;
 create policy "Users can update own profile" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id and role = 'member' or auth.uid() = id and public.has_ecohub_role(array['admin','organizer']));
