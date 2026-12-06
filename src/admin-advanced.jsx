@@ -1,0 +1,95 @@
+import React,{useCallback,useEffect,useState} from 'react';
+import {supabase} from './lib/supabase';
+import {Activity, Award, Bell, CheckCircle2, ClipboardCheck, Flag, MapPin, Megaphone, ShieldCheck, Sprout, Users} from 'lucide-react';
+
+export function AdminAdvanced({user,setNotice}){
+  const [data,setData]=useState({challenges:[],submissions:[],reports:[],listings:[],groups:[],gallery:[],registrations:[]});
+  const [stats,setStats]=useState(null);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const refresh=useCallback(async()=>{
+    if(!supabase||!user)return;
+    setBusy(true);setError('');
+    const [ch,sub,reps,items,groups,gallery,regs,impact,apps]=await Promise.all([
+      supabase.from('eco_challenges').select('id,title,points,published,ends_at').order('created_at',{ascending:false}).limit(50),
+      supabase.from('challenge_completions').select('id,user_id,challenge_id,evidence_note,status,created_at,eco_challenges(title,points)').eq('status','pending').order('created_at',{ascending:false}).limit(100),
+      supabase.from('environmental_reports').select('id,user_id,title,category,area,status,created_at').in('status',['submitted','under_review','in_progress']).order('created_at',{ascending:false}).limit(100),
+      supabase.from('marketplace_listings').select('id,title,category,city,status,created_at').in('status',['pending','approved']).order('created_at',{ascending:false}).limit(100),
+      supabase.from('eco_groups').select('id,name,group_type,city,approved').eq('approved',false).order('created_at',{ascending:false}).limit(100),
+      supabase.from('eco_gallery').select('id,title,description,approved,created_at').eq('approved',false).order('created_at',{ascending:false}).limit(100),
+      supabase.from('event_registrations').select('id,user_id,status,created_at,events(title,event_date)').eq('status','registered').order('created_at',{ascending:false}).limit(100),
+      supabase.rpc('get_public_impact'),
+      supabase.from('volunteer_applications').select('id',{count:'exact',head:true})
+    ]);
+    const results=[ch,sub,reps,items,groups,gallery,regs,impact,apps];
+    const failed=results.find(x=>x.error);
+    if(failed){setError(failed.error.message);setNotice('Admin data could not be fully loaded: '+failed.error.message);}
+    setData({challenges:ch.data||[],submissions:sub.data||[],reports:reps.data||[],listings:items.data||[],groups:groups.data||[],gallery:gallery.data||[],registrations:regs.data||[]});
+    setStats({impact:impact.data||null,applications:apps.count??0});
+    setBusy(false);
+  },[user,setNotice]);
+  useEffect(()=>{refresh();},[refresh]);
+
+  async function runAction(action,success){
+    setBusy(true);const result=await action();setBusy(false);
+    if(result?.error)setNotice('Action failed: '+result.error.message);
+    else{setNotice(success);await refresh();}
+  }
+  async function createChallenge(e){
+    e.preventDefault();const fd=new FormData(e.currentTarget);
+    await runAction(()=>supabase.from('eco_challenges').insert({title:fd.get('title'),description:fd.get('description'),category:fd.get('category'),points:Number(fd.get('points')),starts_at:new Date().toISOString(),ends_at:new Date(fd.get('ends_at')).toISOString(),cadence:fd.get('cadence'),published:fd.get('published')==='on',created_by:user.id}),'Challenge saved.');
+    e.currentTarget.reset();
+  }
+  async function createLocation(e){
+    e.preventDefault();const fd=new FormData(e.currentTarget);
+    await runAction(()=>supabase.from('eco_locations').insert({name:fd.get('name'),category:fd.get('category'),description:fd.get('description'),address:fd.get('address'),city:fd.get('city'),latitude:Number(fd.get('latitude')),longitude:Number(fd.get('longitude')),external_url:fd.get('external_url')||null,verified:fd.get('verified')==='on',created_by:user.id}),'Environmental location saved.');
+    e.currentTarget.reset();
+  }
+  async function createAnnouncement(e){
+    e.preventDefault();const fd=new FormData(e.currentTarget);
+    await runAction(()=>supabase.from('eco_announcements').insert({title:fd.get('title'),body:fd.get('body'),published:fd.get('published')==='on',created_by:user.id}),'Announcement saved.');
+    e.currentTarget.reset();
+  }
+  async function issueCertificate(e){
+    e.preventDefault();const fd=new FormData(e.currentTarget);const code='ECO-'+crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();
+    await runAction(()=>supabase.from('eco_certificates').insert({user_id:fd.get('user_id'),title:fd.get('title'),certificate_code:code,issued_by:user.id}),'Certificate issued: '+code);
+    e.currentTarget.reset();
+  }
+  async function verifyContribution(e){
+    e.preventDefault();const fd=new FormData(e.currentTarget);
+    await runAction(()=>supabase.from('contribution_records').insert({user_id:fd.get('user_id'),activity:fd.get('activity'),quantity:Number(fd.get('quantity')),unit:fd.get('unit'),verified:true,verified_by:user.id}),'Contribution verified and EcoPoints awarded.');
+    e.currentTarget.reset();
+  }
+  async function reviewChallenge(id,status){
+    await runAction(()=>supabase.from('challenge_completions').update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',id),'Challenge evidence reviewed.');
+  }
+  async function updateStatus(table,id,values,success){await runAction(()=>supabase.from(table).update(values).eq('id',id),success);}
+  const Panel=({children})=><section className="admin-advanced-panel">{children}</section>;
+  const row=(title,detail,actions)=><div className="admin-advanced-row"><div><strong>{title}</strong><small>{detail}</small></div><div className="admin-advanced-actions">{actions}</div></div>;
+
+  return <section className="admin-advanced">
+    <div className="admin-advanced-heading"><div><span className="eyebrow">ADMIN CONTROL CENTER</span><h2>Platform operations</h2><p>Moderate community activity, verify environmental contributions and publish official information.</p></div><button className="btn btn-outline" onClick={refresh} disabled={busy}>{busy?'Refreshing…':'Refresh records'}</button></div>
+    {error&&<div className="admin-advanced-error" role="alert">{error}</div>}
+    <div className="admin-advanced-stats">
+      <div><Activity/><strong>{stats?.impact?.verified_actions??'—'}</strong><span>Verified actions</span></div>
+      <div><Sprout/><strong>{stats?.impact?.tree_records??'—'}</strong><span>Tree records</span></div>
+      <div><Flag/><strong>{stats?.impact?.waste_records??'—'}</strong><span>Waste records</span></div>
+      <div><Users/><strong>{stats?.applications??'—'}</strong><span>Volunteer applications</span></div>
+    </div>
+    <div className="admin-advanced-grid">
+      <Panel><h3><Sprout/> Publish an eco challenge</h3><form onSubmit={createChallenge}><input name="title" required maxLength="100" placeholder="Challenge title"/><textarea name="description" required maxLength="1000" placeholder="What should participants do?"/><input name="category" required placeholder="Category"/><div className="admin-advanced-fields"><input name="points" type="number" min="1" max="500" defaultValue="20" required/><select name="cadence"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="one_time">One time</option></select></div><label>Ends at<input name="ends_at" type="datetime-local" required/></label><label className="admin-check"><input name="published" type="checkbox"/> Publish now</label><button className="btn btn-primary" disabled={busy}>Save challenge</button></form></Panel>
+      <Panel><h3><MapPin/> Add verified map location</h3><form onSubmit={createLocation}><input name="name" required placeholder="Location name"/><select name="category"><option value="cleanliness_drive">Cleanliness drive</option><option value="recycling_centre">Recycling centre</option><option value="tree_plantation">Tree plantation</option><option value="ngo">NGO</option><option value="waste_facility">Waste facility</option><option value="community_project">Community project</option></select><input name="address" required placeholder="Public address"/><input name="city" placeholder="City"/><div className="admin-advanced-fields"><input name="latitude" type="number" min="-90" max="90" step="any" required placeholder="Latitude"/><input name="longitude" type="number" min="-180" max="180" step="any" required placeholder="Longitude"/></div><input name="external_url" type="url" placeholder="Official website or navigation link (optional)"/><textarea name="description" placeholder="Description"/><label className="admin-check"><input name="verified" type="checkbox"/> Mark verified after checking details</label><button className="btn btn-primary" disabled={busy}>Save location</button></form></Panel>
+      <Panel><h3><Megaphone/> Publish an announcement</h3><form onSubmit={createAnnouncement}><input name="title" required placeholder="Announcement title"/><textarea name="body" required placeholder="Announcement message"/><label className="admin-check"><input name="published" type="checkbox"/> Publish now</label><button className="btn btn-primary" disabled={busy}>Save announcement</button></form></Panel>
+      <Panel><h3><Award/> Issue a participation certificate</h3><form onSubmit={issueCertificate}><input name="user_id" required placeholder="Participant account UUID"/><input name="title" required placeholder="Verified program or event name"/><button className="btn btn-primary" disabled={busy}>Issue certificate</button><small>Issue only after confirming the participant's attendance or contribution.</small></form></Panel>
+      <Panel><h3><ShieldCheck/> Verify a contribution</h3><form onSubmit={verifyContribution}><input name="user_id" required placeholder="Volunteer account UUID"/><input name="activity" required placeholder="Activity (e.g. Volunteer hours, Trees planted)"/><div className="admin-advanced-fields"><input name="quantity" type="number" min="0.01" step="any" required placeholder="Quantity"/><input name="unit" required placeholder="Unit (hours, trees, kg)"/></div><button className="btn btn-primary" disabled={busy}>Verify contribution</button><small>Only verified records contribute to personal impact totals and EcoPoints.</small></form></Panel>
+    </div>
+    <div className="admin-advanced-grid">
+      <Panel><h3><ClipboardCheck/> Challenge evidence ({data.submissions.length})</h3>{data.submissions.length?data.submissions.map(x=>row(x.eco_challenges?.title||'Challenge',x.evidence_note||x.user_id,<><button onClick={()=>reviewChallenge(x.id,'approved')}>Approve</button><button onClick={()=>reviewChallenge(x.id,'rejected')}>Reject</button></>)):<p className="muted">No pending challenge evidence.</p>}</Panel>
+      <Panel><h3><Flag/> Environmental reports ({data.reports.length})</h3>{data.reports.length?data.reports.map(x=>row(x.title,x.category+' · '+(x.area||x.user_id),<select value={x.status} onChange={e=>updateStatus('environmental_reports',x.id,{status:e.target.value},'Report status updated.')}><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="rejected">Rejected</option></select>)):<p className="muted">No active environmental reports.</p>}</Panel>
+      <Panel><h3><Recycle/> Marketplace moderation ({data.listings.filter(x=>x.status==='pending').length})</h3>{data.listings.length?data.listings.map(x=>row(x.title,x.category+' · '+(x.city||'No city'),<select value={x.status} onChange={e=>updateStatus('marketplace_listings',x.id,{status:e.target.value},'Marketplace listing moderated.')}><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="closed">Closed</option></select>)):<p className="muted">No marketplace listings.</p>}</Panel>
+      <Panel><h3><Users/> Group approvals ({data.groups.length})</h3>{data.groups.length?data.groups.map(x=>row(x.name,x.group_type+' · '+(x.city||'No city'),<button onClick={()=>updateStatus('eco_groups',x.id,{approved:true},'Community group approved.')}>Approve</button>)):<p className="muted">No groups waiting for approval.</p>}</Panel>
+      <Panel><h3><Camera/> Gallery moderation ({data.gallery.length})</h3>{data.gallery.length?data.gallery.map(x=>row(x.title,x.description||'No description',<button onClick={()=>updateStatus('eco_gallery',x.id,{approved:true},'Gallery image approved.')}>Approve</button>)):<p className="muted">No gallery submissions waiting.</p>}</Panel>
+      <Panel><h3><CalendarDays/> Event attendance ({data.registrations.length})</h3>{data.registrations.length?data.registrations.map(x=>row(x.events?.title||'Event',x.events?.event_date?new Date(x.events.event_date).toLocaleString():x.user_id,<button onClick={()=>updateStatus('event_registrations',x.id,{status:'attended'},'Attendance verified.')}>Mark attended</button>)):<p className="muted">No active registrations to review.</p>}</Panel>
+    </div>
+  </section>;
+}
