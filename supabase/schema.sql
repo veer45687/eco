@@ -143,13 +143,28 @@ drop policy if exists "Organizers manage events" on public.events;
 create policy "Organizers manage events" on public.events for all to authenticated using (public.has_ecohub_role(array['admin','organizer'])) with check (public.has_ecohub_role(array['admin','organizer']));
 
 drop policy if exists "Users manage own event registrations" on public.event_registrations;
-create policy "Users manage own event registrations" on public.event_registrations for all to authenticated using (auth.uid() = user_id or public.has_ecohub_role(array['admin','organizer'])) with check (auth.uid() = user_id or public.has_ecohub_role(array['admin','organizer']));
+drop policy if exists "Users read own event registrations" on public.event_registrations;
+drop policy if exists "Users create own event registrations" on public.event_registrations;
+drop policy if exists "Organizers manage event registrations" on public.event_registrations;
+create policy "Users read own event registrations" on public.event_registrations for select to authenticated using (auth.uid() = user_id or public.has_ecohub_role(array['admin','organizer']));
+create policy "Users create own event registrations" on public.event_registrations for insert to authenticated with check (auth.uid() = user_id);
+create policy "Organizers manage event registrations" on public.event_registrations for all to authenticated using (public.has_ecohub_role(array['admin','organizer'])) with check (public.has_ecohub_role(array['admin','organizer']));
 
 drop policy if exists "Users manage own volunteer applications" on public.volunteer_applications;
-create policy "Users manage own volunteer applications" on public.volunteer_applications for all to authenticated using (auth.uid() = user_id or public.has_ecohub_role(array['admin','organizer'])) with check (auth.uid() = user_id or public.has_ecohub_role(array['admin','organizer']));
+drop policy if exists "Users read own volunteer applications" on public.volunteer_applications;
+drop policy if exists "Users submit own volunteer applications" on public.volunteer_applications;
+drop policy if exists "Organizers manage volunteer applications" on public.volunteer_applications;
+create policy "Users read own volunteer applications" on public.volunteer_applications for select to authenticated using (auth.uid() = user_id or public.has_ecohub_role(array['admin','organizer']));
+create policy "Users submit own volunteer applications" on public.volunteer_applications for insert to authenticated with check (auth.uid() = user_id);
+create policy "Organizers manage volunteer applications" on public.volunteer_applications for all to authenticated using (public.has_ecohub_role(array['admin','organizer'])) with check (public.has_ecohub_role(array['admin','organizer']));
 
 drop policy if exists "Users manage own environmental reports" on public.environmental_reports;
-create policy "Users manage own environmental reports" on public.environmental_reports for all to authenticated using (auth.uid() = user_id or public.has_ecohub_role(array['admin','organizer'])) with check (auth.uid() = user_id or public.has_ecohub_role(array['admin','organizer']));
+drop policy if exists "Users read own environmental reports" on public.environmental_reports;
+drop policy if exists "Users submit own environmental reports" on public.environmental_reports;
+drop policy if exists "Organizers manage environmental reports" on public.environmental_reports;
+create policy "Users read own environmental reports" on public.environmental_reports for select to authenticated using (auth.uid() = user_id or public.has_ecohub_role(array['admin','organizer']));
+create policy "Users submit own environmental reports" on public.environmental_reports for insert to authenticated with check (auth.uid() = user_id);
+create policy "Organizers manage environmental reports" on public.environmental_reports for all to authenticated using (public.has_ecohub_role(array['admin','organizer'])) with check (public.has_ecohub_role(array['admin','organizer']));
 
 drop policy if exists "Users read own contributions" on public.contribution_records;
 create policy "Users read own contributions" on public.contribution_records for select to authenticated using (auth.uid() = user_id or public.has_ecohub_role(array['admin','organizer']));
