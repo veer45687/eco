@@ -61,13 +61,13 @@ The embedded form is optional. The built-in volunteer form stores submissions in
 
 ## GitHub Pages deployment
 
-The workflow `.github/workflows/deploy.yml` builds the Vite application and publishes `dist/` on pushes to `main`.
+The workflow `.github/workflows/deploy.yml` validates the Supabase deployment secrets, builds the Vite application and publishes `dist/` on pushes to `main`. It intentionally stops with a clear error if required backend settings are missing rather than deploying a front end whose sign-in and data features cannot work.
 
 1. GitHub repository → Settings → Secrets and variables → Actions.
 2. Add repository secrets:
    - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-3. GitHub repository → Settings → Pages → set source to **GitHub Actions**.
+   - `VITE_SUPABASE_ANON_KEY` (Supabase anon or publishable key; never the service-role key)
+3. GitHub repository → Settings → Pages → set source to **GitHub Actions**. This one-time repository setting must be enabled by an owner; the workflow does not attempt to change repository settings because its token does not have admin permission.
 4. Push changes to `main` or manually run the workflow under Actions.
 
 Expected URL: https://veer45687.github.io/eco/
