@@ -16,3 +16,13 @@
 .program-image-icon{background:#f6f8ef77;backdrop-filter:blur(4px)}
 .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}.admin-form{display:grid;gap:11px}.admin-form input,.admin-form textarea{width:100%;padding:12px;border:1px solid #e3e8df;background:#fbfcf9;font:12px 'DM Sans';color:#294431}.admin-list{margin-top:16px}.admin-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:13px 0;border-top:1px solid #edf0e9}.admin-row div{display:grid;gap:5px}.admin-row strong{font-size:11px}.admin-row small,.admin-row span{font-size:10px;color:#879384}.admin-row select{padding:8px;border:1px solid #dce4d6;background:#f8faf5;font:10px 'DM Sans';color:#38583a}.muted{font-size:11px;color:#899588}.app.dark .admin-form input,.app.dark .admin-form textarea,.app.dark .admin-row select{background:#14251c;color:#e7eee3;border-color:#45624a}
 @media(max-width:650px){.admin-grid{grid-template-columns:1fr}.admin-row{align-items:flex-start;flex-direction:column}.admin-row select{width:100%}}
+
+.report-panel{margin-top:18px}
+.report-panel>p{font-size:11px;line-height:1.8;color:#7a8778;margin:-6px 0 16px}
+.report-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.report-form select,.report-form input,.report-form textarea{width:100%;min-width:0;padding:12px;border:1px solid #e3e8df;background:#fbfcf9;font:12px 'DM Sans';color:#294431}
+.report-form textarea,.report-form button{grid-column:1/-1}
+.report-form textarea{resize:vertical}
+.report-form input:focus,.report-form select:focus,.report-form textarea:focus{outline:2px solid #9db78c;outline-offset:1px}
+.app.dark .report-form select,.app.dark .report-form input,.app.dark .report-form textarea{background:#14251c;color:#e7eee3;border-color:#45624a}
+@media(max-width:650px){.report-form{grid-template-columns:1fr}.report-form textarea,.report-form button{grid-column:auto}}
