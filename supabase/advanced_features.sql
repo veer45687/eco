@@ -472,3 +472,20 @@ $ecohub_announcement_notice$;
 drop trigger if exists eco_notify_published_announcement on public.eco_announcements;
 create trigger eco_notify_published_announcement after insert or update of published on public.eco_announcements
 for each row execute function public.notify_published_announcement();
+
+
+create table if not exists public.eco_daily_slogans (
+  id uuid primary key default gen_random_uuid(),
+  slogan text not null check (char_length(slogan) between 8 and 240),
+  active_date date not null,
+  published boolean not null default false,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  unique(active_date)
+);
+alter table public.eco_daily_slogans enable row level security;
+drop policy if exists "Published daily slogans are public" on public.eco_daily_slogans;
+create policy "Published daily slogans are public" on public.eco_daily_slogans for select using (published = true or public.has_ecohub_role(array['admin','organizer']));
+drop policy if exists "Organizers manage daily slogans" on public.eco_daily_slogans;
+create policy "Organizers manage daily slogans" on public.eco_daily_slogans for all to authenticated using (public.has_ecohub_role(array['admin','organizer'])) with check (public.has_ecohub_role(array['admin','organizer']));
+create index if not exists eco_daily_slogans_date_idx on public.eco_daily_slogans(active_date desc,published);
