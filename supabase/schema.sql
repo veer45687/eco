@@ -126,7 +126,8 @@ alter table public.contribution_records enable row level security;
 alter table public.contact_messages enable row level security;
 
 -- Profiles: users can view their own profile. Role changes are reserved for trusted SQL/admin operations.
-drop policy if exists "Users can create own profile" on public.profiles;\ndrop policy if exists "Users can read own profile" on public.profiles;
+drop policy if exists "Users can create own profile" on public.profiles;
+drop policy if exists "Users can read own profile" on public.profiles;
 create policy "Users can read own profile" on public.profiles for select to authenticated using (auth.uid() = id or public.has_ecohub_role(array['admin','organizer']));
 drop policy if exists "Users can update own profile" on public.profiles;
 create policy "Users can update own profile" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id and role = 'member' or auth.uid() = id and public.has_ecohub_role(array['admin','organizer']));
@@ -188,14 +189,14 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $ecohub$
   select jsonb_build_object(
     'verified_actions', (select count(*) from public.contribution_records where verified = true),
     'tree_records', (select count(*) from public.contribution_records where verified = true and lower(activity) like '%tree%'),
     'waste_records', (select count(*) from public.contribution_records where verified = true and lower(activity) like '%waste%'),
     'approved_volunteers', (select count(*) from public.volunteer_applications where status = 'approved')
   );
-$;
+$ecohub$;
 
 grant execute on function public.get_public_impact() to anon, authenticated;
 
