@@ -75,7 +75,8 @@ jobs:
           STABLE
           AS $$
             SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
-          $$;
+          $;
+          GRANT USAGE ON SCHEMA auth TO anon, authenticated;
           SQL
       - name: Apply schema
         run: psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
