@@ -36,27 +36,27 @@ export function AdminAdvanced({user,setNotice}){
     else{setNotice(success);await refresh();}
   }
   async function createChallenge(e){
-    e.preventDefault();const fd=new FormData(e.currentTarget);
+    e.preventDefault();const form=e.currentTarget;const fd=new FormData(form);
     await runAction(()=>supabase.from('eco_challenges').insert({title:fd.get('title'),description:fd.get('description'),category:fd.get('category'),points:Number(fd.get('points')),starts_at:new Date().toISOString(),ends_at:new Date(fd.get('ends_at')).toISOString(),cadence:fd.get('cadence'),published:fd.get('published')==='on',created_by:user.id}),'Challenge saved.');
-    e.currentTarget.reset();
+    form.reset();
   }
   async function createLocation(e){
-    e.preventDefault();const fd=new FormData(e.currentTarget);
+    e.preventDefault();const form=e.currentTarget;const fd=new FormData(e.currentTarget);
     await runAction(()=>supabase.from('eco_locations').insert({name:fd.get('name'),category:fd.get('category'),description:fd.get('description'),address:fd.get('address'),city:fd.get('city'),latitude:Number(fd.get('latitude')),longitude:Number(fd.get('longitude')),external_url:fd.get('external_url')||null,verified:fd.get('verified')==='on',created_by:user.id}),'Environmental location saved.');
     e.currentTarget.reset();
   }
   async function createAnnouncement(e){
-    e.preventDefault();const fd=new FormData(e.currentTarget);
+    e.preventDefault();const form=e.currentTarget;const fd=new FormData(e.currentTarget);
     await runAction(()=>supabase.from('eco_announcements').insert({title:fd.get('title'),body:fd.get('body'),published:fd.get('published')==='on',created_by:user.id}),'Announcement saved.');
     e.currentTarget.reset();
   }
   async function issueCertificate(e){
-    e.preventDefault();const fd=new FormData(e.currentTarget);const code='ECO-'+crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();
+    e.preventDefault();const form=e.currentTarget;const fd=new FormData(e.currentTarget);const code='ECO-'+crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();
     await runAction(()=>supabase.from('eco_certificates').insert({user_id:fd.get('user_id'),title:fd.get('title'),certificate_code:code,issued_by:user.id}),'Certificate issued: '+code);
     e.currentTarget.reset();
   }
   async function verifyContribution(e){
-    e.preventDefault();const fd=new FormData(e.currentTarget);
+    e.preventDefault();const form=e.currentTarget;const fd=new FormData(e.currentTarget);
     await runAction(()=>supabase.from('contribution_records').insert({user_id:fd.get('user_id'),activity:fd.get('activity'),quantity:Number(fd.get('quantity')),unit:fd.get('unit'),verified:true,verified_by:user.id}),'Contribution verified and EcoPoints awarded.');
     e.currentTarget.reset();
   }
