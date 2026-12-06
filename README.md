@@ -99,3 +99,6 @@ After the base schema, run `supabase/advanced_features.sql` in the Supabase SQL 
 The migration is designed to be re-runnable. It creates private storage buckets and policies; uploaded evidence is not publicly exposed. Organizers must review challenge evidence before points are awarded. Contribution points are generated only when an organizer marks a contribution verified.
 
 **Production note:** The migration adds database structures and authorization rules; it does not populate environmental locations, create real challenges, issue certificates, or generate real-world impact records. Organizers must publish verified content. Storage upload limits and MIME types are enforced by the bucket configuration. Review the policies with separate volunteer and organizer test accounts before launch.
+
+
+The Eco+ Hub uses an OpenStreetMap/Leaflet view for verified environmental locations. Map markers and place lists are sourced only from verified database records; the map falls back to a country-level view when no locations have been published. EcoPoints trends, private signed media previews and issued certificate downloads are also account/database-driven.
