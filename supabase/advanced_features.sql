@@ -340,13 +340,21 @@ create policy "Users upload marketplace photos to own folder" on storage.objects
 with check (bucket_id = 'ecohub-marketplace' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "Approved marketplace photos are readable by signed-in users" on storage.objects;
 create policy "Approved marketplace photos are readable by signed-in users" on storage.objects for select to authenticated
-using (bucket_id = 'ecohub-marketplace' and ((storage.foldername(name))[1] = auth.uid()::text or public.has_ecohub_role(array['admin','organizer'])));
+using (bucket_id = 'ecohub-marketplace' and (
+  (storage.foldername(name))[1] = auth.uid()::text
+  or public.has_ecohub_role(array['admin','organizer'])
+  or exists(select 1 from public.marketplace_listings l where l.photo_path = name and l.status = 'approved')
+));
 drop policy if exists "Users upload gallery photos to own folder" on storage.objects;
 create policy "Users upload gallery photos to own folder" on storage.objects for insert to authenticated
 with check (bucket_id = 'ecohub-gallery' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "Organizers review gallery photos" on storage.objects;
 create policy "Organizers review gallery photos" on storage.objects for select to authenticated
-using (bucket_id = 'ecohub-gallery' and ((storage.foldername(name))[1] = auth.uid()::text or public.has_ecohub_role(array['admin','organizer'])));
+using (bucket_id = 'ecohub-gallery' and (
+  (storage.foldername(name))[1] = auth.uid()::text
+  or public.has_ecohub_role(array['admin','organizer'])
+  or exists(select 1 from public.eco_gallery g where g.image_path = name and g.approved = true)
+));
 
 -- Dashboard RPC returns only the signed-in user's verified aggregates.
 create or replace function public.get_my_eco_summary()
