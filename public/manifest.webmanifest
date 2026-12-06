@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "EcoHub — A Platform for a Sustainable Future",
+  "short_name": "EcoHub",
+  "description": "Discover environmental programs, learn sustainable habits and connect with community action.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f7f1",
+  "theme_color": "#173f2d",
+  "lang": "en",
+  "categories": ["education", "lifestyle", "utilities"],
+  "icons": [
+    { "src": "./icons/ecohub.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

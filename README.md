@@ -86,12 +86,16 @@ GitHub Pages hosts the frontend only. Supabase remains the backend and must be c
 - Contact email and map location in `src/config.js` / Contact page are starter values and must be replaced with the organization’s real details.
 
 
-## Advanced EcoHub modules
+## Advanced ecosystem migration
 
-The advanced modules are delivered through separate pull requests:
-- The advanced Supabase migration adds verified EcoPoints, challenges, impact summaries, community groups, verified map locations, moderated exchange listings, learning resources, notifications, certificates, gallery and private media buckets.
-- The Eco+ Hub frontend provides personal impact summaries, challenge submissions, map discovery, issue reporting, learning resources, community group requests, moderated exchange, an educational assistant, notifications, a campaign gallery and transparent estimate calculators.
-- The admin control center provides review queues, contribution verification, challenge publishing, location verification, announcement publishing, certificate issuance and moderation.
-- The PWA adds an installable app shell and an English/Hindi offline learning guide. Supabase data and private account traffic are deliberately excluded from service-worker caching.
+After the base schema, run `supabase/advanced_features.sql` in the Supabase SQL Editor. This additive migration introduces the data foundation for:
+- Verified EcoPoints, challenge submissions and review-driven point awards.
+- User impact summaries, certificates, notifications and preferences.
+- Community groups, approved local environmental locations and moderated reuse listings.
+- Learning resources, announcements and an approved campaign gallery.
+- Private evidence/photo storage buckets with authenticated ownership policies.
+- Extended environmental reports with optional coordinates and evidence paths.
 
-Apply `supabase/advanced_features.sql` after the base schema before enabling the advanced modules. See the migration comments and PR descriptions for setup and security details. The interface remains empty until real organizers publish verified challenges, locations, resources, groups and gallery items.
+The migration is designed to be re-runnable. It creates private storage buckets and policies; uploaded evidence is not publicly exposed. Organizers must review challenge evidence before points are awarded. Contribution points are generated only when an organizer marks a contribution verified.
+
+**Production note:** The migration adds database structures and authorization rules; it does not populate environmental locations, create real challenges, issue certificates, or generate real-world impact records. Organizers must publish verified content. Storage upload limits and MIME types are enforced by the bucket configuration. Review the policies with separate volunteer and organizer test accounts before launch.

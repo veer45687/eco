@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173f2d"><title>EcoHub Offline Learning</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f6f7f1;color:#294431;font:16px/1.7 system-ui,sans-serif}.wrap{max-width:850px;margin:auto;padding:28px 18px 60px}header{padding:24px 0;border-bottom:1px solid #dce5d7}h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.1}h2{font-size:1.5rem;margin:28px 0 6px}.eyebrow{font-size:.75rem;letter-spacing:.15em;color:#66865a;font-weight:700}.card{background:white;border:1px solid #e1e8dc;padding:20px;margin:16px 0}.lang{display:flex;gap:8px;flex-wrap:wrap}.lang button{border:1px solid #cddbc6;background:white;padding:10px 14px;color:#315b38;cursor:pointer}.lang button[aria-pressed=true]{background:#315b38;color:white}a{color:#315b38}button:focus-visible,a:focus-visible{outline:3px solid #d39b36;outline-offset:3px}.muted{color:#73816f;font-size:.9rem}
+</style>
+</head>
+<body><main class="wrap">
+<header><span class="eyebrow">ECOHUB · OFFLINE LIBRARY</span><h1>Small actions. Lasting change.</h1><p class="muted">A short educational guide saved for offline reading. For local disposal rules, always check your municipal authority.</p><div class="lang"><button id="en" aria-pressed="true">English</button><button id="hi" aria-pressed="false">हिन्दी</button></div></header>
+<section id="english">
+<div class="card"><h2>1. Separate waste at source</h2><p>Keep wet biodegradable waste separate from clean, dry recyclables. Store batteries, e-waste, medicines, sanitary waste and other hazardous materials separately and use authorized collection services. Never burn waste.</p></div>
+<div class="card"><h2>2. Reduce water use</h2><p>Repair leaks, turn taps off when not needed, use water-efficient fixtures and water plants during cooler hours. Reuse greywater only when it is safe and appropriate. Rainwater harvesting must follow local building and health guidance.</p></div>
+<div class="card"><h2>3. Save energy</h2><p>Use LED lights, switch off idle equipment, use daylight where possible and compare verified energy labels when choosing appliances. Solar installations should be assessed by qualified professionals.</p></div>
+<div class="card"><h2>4. Prevent food waste</h2><p>Plan meals, store food safely, use leftovers promptly and compost suitable scraps. Share surplus food only through trusted channels that can maintain food safety.</p></div>
+<div class="card"><h2>5. Plant and care for native trees</h2><p>Choose species suited to local conditions, obtain permission for the site and plan for watering and long-term care before planting. Tree survival matters more than the number of saplings planted.</p></div>
+</section>
+<section id="hindi" hidden>
+<div class="card"><h2>1. कचरे को स्रोत पर अलग करें</h2><p>गीले जैविक कचरे को साफ और सूखे पुनर्चक्रण योग्य सामान से अलग रखें। बैटरी, ई-कचरा, दवाइयाँ और अन्य खतरनाक कचरे को अलग रखें तथा अधिकृत संग्रह केंद्रों को दें। कचरा कभी न जलाएँ।</p></div>
+<div class="card"><h2>2. पानी बचाएँ</h2><p>टपकते नल ठीक करवाएँ, आवश्यकता न होने पर नल बंद रखें और पानी का कुशल उपयोग करें। ग्रे-वॉटर का दोबारा उपयोग केवल सुरक्षित स्थिति में करें। वर्षा जल संचयन स्थानीय नियमों के अनुसार करें।</p></div>
+<div class="card"><h2>3. ऊर्जा की बचत करें</h2><p>एलईडी बल्ब अपनाएँ, उपयोग न होने पर उपकरण बंद करें और प्राकृतिक रोशनी का उपयोग करें। उपकरण खरीदते समय प्रमाणित ऊर्जा लेबल देखें।</p></div>
+<div class="card"><h2>4. भोजन की बर्बादी रोकें</h2><p>भोजन की योजना बनाएँ, उसे सुरक्षित रखें और बचे हुए भोजन का समय पर उपयोग करें। उपयुक्त जैविक अवशेषों से कम्पोस्ट बनाएँ।</p></div>
+<div class="card"><h2>5. स्थानीय पेड़ लगाएँ और उनकी देखभाल करें</h2><p>स्थानीय जलवायु के अनुकूल प्रजातियाँ चुनें, स्थान की अनुमति लें और पौधे लगाने से पहले उनकी नियमित देखभाल की योजना बनाएँ।</p></div>
+</section>
+<p class="muted"><a href="./">Return to EcoHub</a></p>
+</main>
+<script>
+const en=document.getElementById('en'),hi=document.getElementById('hi'),english=document.getElementById('english'),hindi=document.getElementById('hindi');
+function choose(lang){const isHi=lang==='hi';english.hidden=isHi;hindi.hidden=!isHi;en.setAttribute('aria-pressed',String(!isHi));hi.setAttribute('aria-pressed',String(isHi));document.documentElement.lang=isHi?'hi':'en'}
+en.addEventListener('click',()=>choose('en'));hi.addEventListener('click',()=>choose('hi'));
+</script>
+</body></html>
