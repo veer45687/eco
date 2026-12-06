@@ -140,7 +140,7 @@ export function AdvancedHub({user,isAdmin,setNotice,go}) {
   async function submitGallery(e){
     e.preventDefault();if(!user){setNotice('Sign in to share a campaign photograph.');return;}
     if(!galleryPhoto){setNotice('Choose a campaign photograph first.');return;}
-    if(!/^image\\/(jpeg|png|webp)$/.test(galleryPhoto.type)||galleryPhoto.size>8*1024*1024){setNotice('Choose a JPG, PNG or WebP image under 8 MB.');return;}
+    if(!/^image\/(jpeg|png|webp)$/.test(galleryPhoto.type)||galleryPhoto.size>8*1024*1024){setNotice('Choose a JPG, PNG or WebP image under 8 MB.');return;}
     const form=e.currentTarget;const fd=new FormData(form);setBusy(true);
     const path=user.id+'/gallery-'+Date.now()+'-'+galleryPhoto.name.replace(/[^a-zA-Z0-9._-]/g,'_');
     const upload=await supabase.storage.from('ecohub-gallery').upload(path,galleryPhoto,{contentType:galleryPhoto.type,upsert:false});
