@@ -84,3 +84,18 @@ GitHub Pages hosts the frontend only. Supabase remains the backend and must be c
 - Program/event cards shown when no programs are published are clearly labelled sample content; actual event dates are never invented.
 - The organizer area supports creating programs/events and reviewing applications/reports. Event registration publication, date and capacity rules are enforced in the database and covered by a PostgreSQL integration workflow. Further production work should add audit logs, rate limiting, image storage rules, notification delivery, profile editing and broader end-to-end tests.
 - Contact email and map location in `src/config.js` / Contact page are starter values and must be replaced with the organization’s real details.
+
+
+## Advanced ecosystem migration
+
+After the base schema, run `supabase/advanced_features.sql` in the Supabase SQL Editor. This additive migration introduces the data foundation for:
+- Verified EcoPoints, challenge submissions and review-driven point awards.
+- User impact summaries, certificates, notifications and preferences.
+- Community groups, approved local environmental locations and moderated reuse listings.
+- Learning resources, announcements and an approved campaign gallery.
+- Private evidence/photo storage buckets with authenticated ownership policies.
+- Extended environmental reports with optional coordinates and evidence paths.
+
+The migration is designed to be re-runnable. It creates private storage buckets and policies; uploaded evidence is not publicly exposed. Organizers must review challenge evidence before points are awarded. Contribution points are generated only when an organizer marks a contribution verified.
+
+**Production note:** The migration adds database structures and authorization rules; it does not populate environmental locations, create real challenges, issue certificates, or generate real-world impact records. Organizers must publish verified content. Storage upload limits and MIME types are enforced by the bucket configuration. Review the policies with separate volunteer and organizer test accounts before launch.
