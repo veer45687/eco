@@ -84,3 +84,14 @@ GitHub Pages hosts the frontend only. Supabase remains the backend and must be c
 - Program/event cards shown when no programs are published are clearly labelled sample content; actual event dates are never invented.
 - The organizer area supports creating programs/events and reviewing applications/reports. Event registration publication, date and capacity rules are enforced in the database and covered by a PostgreSQL integration workflow. Further production work should add audit logs, rate limiting, image storage rules, notification delivery, profile editing and broader end-to-end tests.
 - Contact email and map location in `src/config.js` / Contact page are starter values and must be replaced with the organization’s real details.
+
+
+## Advanced EcoHub modules
+
+The advanced modules are delivered through separate pull requests:
+- The advanced Supabase migration adds verified EcoPoints, challenges, impact summaries, community groups, verified map locations, moderated exchange listings, learning resources, notifications, certificates, gallery and private media buckets.
+- The Eco+ Hub frontend provides personal impact summaries, challenge submissions, map discovery, issue reporting, learning resources, community group requests, moderated exchange, an educational assistant, notifications, a campaign gallery and transparent estimate calculators.
+- The admin control center provides review queues, contribution verification, challenge publishing, location verification, announcement publishing, certificate issuance and moderation.
+- The PWA adds an installable app shell and an English/Hindi offline learning guide. Supabase data and private account traffic are deliberately excluded from service-worker caching.
+
+Apply `supabase/advanced_features.sql` after the base schema before enabling the advanced modules. See the migration comments and PR descriptions for setup and security details. The interface remains empty until real organizers publish verified challenges, locations, resources, groups and gallery items.
