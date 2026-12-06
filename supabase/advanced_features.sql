@@ -199,6 +199,10 @@ drop policy if exists "Published challenges are visible" on public.eco_challenge
 create policy "Published challenges are visible" on public.eco_challenges for select using (published = true or public.has_ecohub_role(array['admin','organizer']));
 drop policy if exists "Published learning resources are visible" on public.learning_resources;
 create policy "Published learning resources are visible" on public.learning_resources for select using (published = true or public.has_ecohub_role(array['admin','organizer']));
+drop policy if exists "Organizers manage challenges" on public.eco_challenges;
+create policy "Organizers manage challenges" on public.eco_challenges for all to authenticated using (public.has_ecohub_role(array['admin','organizer'])) with check (public.has_ecohub_role(array['admin','organizer']));
+drop policy if exists "Organizers manage learning resources" on public.learning_resources;
+create policy "Organizers manage learning resources" on public.learning_resources for all to authenticated using (public.has_ecohub_role(array['admin','organizer'])) with check (public.has_ecohub_role(array['admin','organizer']));
 drop policy if exists "Verified locations are visible" on public.eco_locations;
 create policy "Verified locations are visible" on public.eco_locations for select using (verified = true or public.has_ecohub_role(array['admin','organizer']));
 drop policy if exists "Approved groups are visible" on public.eco_groups;
@@ -226,7 +230,7 @@ create policy "Group creators manage groups" on public.eco_groups for insert to 
 drop policy if exists "Organizers manage groups" on public.eco_groups;
 create policy "Organizers manage groups" on public.eco_groups for all to authenticated using (public.has_ecohub_role(array['admin','organizer'])) with check (public.has_ecohub_role(array['admin','organizer']));
 drop policy if exists "Users manage own group membership" on public.eco_group_members;
-create policy "Users manage own group membership" on public.eco_group_members for all to authenticated using (user_id = auth.uid() or public.has_ecohub_role(array['admin','organizer'])) with check ((user_id = auth.uid() and member_role = 'member') or public.has_ecohub_role(array['admin','organizer']));
+create policy "Users manage own group membership" on public.eco_group_members for all to authenticated using (user_id = auth.uid() or public.has_ecohub_role(array['admin','organizer'])) with check ((user_id = auth.uid() and member_role = 'member' and status in ('pending','left')) or public.has_ecohub_role(array['admin','organizer']));
 drop policy if exists "Organizers manage locations" on public.eco_locations;
 create policy "Organizers manage locations" on public.eco_locations for all to authenticated using (public.has_ecohub_role(array['admin','organizer'])) with check (public.has_ecohub_role(array['admin','organizer']));
 drop policy if exists "Users create own marketplace listings" on public.marketplace_listings;
