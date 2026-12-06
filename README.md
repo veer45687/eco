@@ -1,52 +1,82 @@
-# EcoHub
+# EcoHub — A Platform for a Sustainable Future
 
-A community-powered sustainability platform built with React, Vite and Supabase.
+EcoHub connects community members, volunteers and organizers with environmental initiatives, cleanliness drives and sustainability programs.
 
-## Deployment model
+## Technology and hosting
 
-- **Source control:** GitHub repository `veer45687/eco`
-- **Frontend hosting:** GitHub Pages, deployed automatically by GitHub Actions
-- **Backend:** Supabase Auth + PostgreSQL (not hosted on GitHub Pages)
-- **Development:** Run locally with Vite
+- React 18 + Vite
+- Supabase Auth + PostgreSQL + Row Level Security
+- GitHub repository: https://github.com/veer45687/eco
+- GitHub Pages frontend deployment through GitHub Actions
+- Local development with Vite
+- Hash-based page routing so navigation works on GitHub Pages
+
+## Pages included
+
+- Home: daily environmental slogan, initiative overview and verified-impact placeholders
+- Initiatives: six sustainability focus areas
+- Programs & Drives: search/filter, published program listings and upcoming events
+- Join Community: volunteer registration plus optional Google Forms embed
+- Volunteer Dashboard: personal event registrations, applications and environmental reports
+- About Us and Contact Us
+- Organizer/Admin: create programs and events, review volunteer applications and view environmental reports
 
 ## Run locally
 
 1. Install Node.js 20 or later.
-2. Clone this repository.
+2. Clone the repository.
 3. Run `npm install`.
 4. Copy `.env.example` to `.env.local`.
-5. Add your Supabase Project URL and publishable/anon key.
-6. Run `npm run dev`.
+5. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+6. Run `npm run dev` and open the local URL printed by Vite.
 
-## Configure Supabase
+## Supabase setup
 
 1. Create a Supabase project.
-2. Open SQL Editor and run `supabase/schema.sql`.
-3. Copy the Project URL and publishable (or legacy anon) key into `.env.local`.
-4. In Supabase Auth, configure the site URL and allowed redirect URLs for your local URL and GitHub Pages URL.
+2. Run `supabase/schema.sql` in the Supabase SQL Editor.
+3. In Authentication settings, configure the local and deployed site URLs and allowed redirect URLs.
+4. Create your first account through EcoHub.
+5. In the Supabase SQL Editor, assign organizer/admin access to your account:
 
-Only use the Supabase publishable/anon key in browser code. **Never put the service-role key in frontend code, GitHub Actions variables, or a public repository.** Enable Row Level Security and review the policies before real users submit data.
+```sql
+update public.profiles
+set role = 'admin'
+where id = 'YOUR_AUTH_USER_UUID';
+```
 
-## Configure GitHub deployment
+Find the UUID in Supabase Authentication → Users. Do not make an untrusted user an admin.
 
-In the GitHub repository:
+The schema includes profiles, programs, events, event registrations, volunteer applications, environmental reports, contribution records and contact messages. Row Level Security is enabled. Review policies and test with separate member and admin accounts before inviting real users.
 
-1. Open **Settings → Secrets and variables → Actions**.
+**Never expose the Supabase service-role key in browser code or in GitHub.** The browser may use only the publishable/anon key. Admin privileges are enforced through Supabase policies, not merely hidden UI.
+
+## Google Form integration
+
+Open `src/config.js` and set:
+
+- `GOOGLE_FORM_EMBED_URL` to the Google Form's published embed URL (usually the form's `/viewform?embedded=true` URL).
+- `GOOGLE_FORM_PUBLIC_URL` to the public form link.
+
+The embedded form is optional. The built-in volunteer form stores submissions in Supabase.
+
+## GitHub Pages deployment
+
+The workflow `.github/workflows/deploy.yml` builds the Vite application and publishes `dist/` on pushes to `main`.
+
+1. GitHub repository → Settings → Secrets and variables → Actions.
 2. Add repository secrets:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
-3. Open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
-4. Push to `main`. The workflow in `.github/workflows/deploy.yml` builds the Vite site and publishes `dist/`.
+3. GitHub repository → Settings → Pages → set source to **GitHub Actions**.
+4. Push changes to `main` or manually run the workflow under Actions.
 
-The expected Pages URL is `https://veer45687.github.io/eco/`. It becomes available after the first successful workflow and Pages setup.
+Expected URL: https://veer45687.github.io/eco/
 
-## Included features
+GitHub Pages hosts the frontend only. Supabase remains the backend and must be configured separately. The site will show no live events until organizers publish them in the database.
 
-- Six sustainability pillars
-- Supabase email/password sign-in and sign-up
-- Volunteer application form
-- Environmental issue reporting
-- Electricity and water-saving estimators
-- Responsive dashboard-style landing page
+## Important implementation notes
 
-This is a project foundation. Organizer moderation, map discovery, private storage, verified attendance, certificates and production-grade role administration require further implementation and security testing before public use.
+- Impact counters deliberately show an empty marker until verified contribution records are wired into reporting. No fabricated impact figures are displayed.
+- Program/event cards shown when no programs are published are clearly labelled sample content; actual event dates are never invented.
+- The organizer area supports creating programs/events and reviewing applications/reports. Further production work should add audit logs, rate limiting, image storage rules, capacity enforcement, notification delivery, profile editing and comprehensive automated tests.
+- Contact email and map location in `src/config.js` / Contact page are starter values and must be replaced with the organization’s real details.
