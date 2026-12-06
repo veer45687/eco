@@ -59,6 +59,7 @@ function App() {
   const [category,setCategory] = useState('All');
   const [busy,setBusy] = useState(false);
   const [impact,setImpact] = useState(null);
+  const [dailySlogan,setDailySlogan] = useState(null);
   const [volunteer,setVolunteer] = useState({full_name:'',email:'',contact_number:'',city:'',interests:[],skills:'',preferred_programs:'',availability:'',cleanliness_drives:false});
   const [contact,setContact] = useState({name:'',email:'',subject:'',message:''});
 
@@ -71,9 +72,15 @@ function App() {
     return()=>subscription.unsubscribe();
   },[]);
   useEffect(()=>{ if(user) loadAccount(); else {setProfile(null);setRegistrations([]);setApplications([]);setReports([]);} },[user]);
-  useEffect(()=>{ loadPrograms(); loadImpact(); },[]);
+  useEffect(()=>{ loadPrograms(); loadImpact(); loadDailySlogan(); },[]);
   useEffect(()=>{ if(notice){const t=setTimeout(()=>setNotice(''),5000);return()=>clearTimeout(t);} },[notice]);
 
+  async function loadDailySlogan(){
+    if(!supabase)return;
+    const now=new Date();const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+    const {data,error}=await supabase.from('eco_daily_slogans').select('slogan').eq('active_date',today).eq('published',true).maybeSingle();
+    if(!error)setDailySlogan(data?.slogan||null);
+  }
   async function loadImpact(){
     if(!supabase)return; const {data,error}=await supabase.rpc('get_public_impact'); if(!error)setImpact(data);
   }
@@ -185,7 +192,7 @@ function App() {
     const source=programs.length?programs:samplePrograms;
     return source.filter(p=>(category==='All'||p.category===category)&&((p.title+' '+p.description+' '+p.category).toLowerCase().includes(query.toLowerCase())));
   },[programs,category,query]);
-  const slogan=sloganBank[Math.floor(new Date().setHours(0,0,0,0)/86400000)%sloganBank.length];
+  const slogan=dailySlogan||sloganBank[Math.floor(new Date().setHours(0,0,0,0)/86400000)%sloganBank.length];
   const isAdmin=profile?.role==='admin'||profile?.role==='organizer';
   useEffect(()=>{if(isAdmin)loadAdminData();else{setAdminApplications([]);setAdminReports([]);}},[isAdmin,user]);
 
