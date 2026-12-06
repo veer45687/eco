@@ -54,7 +54,7 @@ function App() {
   const [reports,setReports] = useState([]);\n  const [adminApplications,setAdminApplications] = useState([]);\n  const [adminReports,setAdminReports] = useState([]);
   const [query,setQuery] = useState('');
   const [category,setCategory] = useState('All');
-  const [busy,setBusy] = useState(false);
+  const [busy,setBusy] = useState(false);\n  const [impact,setImpact] = useState(null);
   const [volunteer,setVolunteer] = useState({full_name:'',email:'',contact_number:'',city:'',interests:[],skills:'',preferred_programs:'',availability:'',cleanliness_drives:false});
   const [contact,setContact] = useState({name:'',email:'',subject:'',message:''});
 
@@ -67,10 +67,10 @@ function App() {
     return()=>subscription.unsubscribe();
   },[]);
   useEffect(()=>{ if(user) loadAccount(); else {setProfile(null);setRegistrations([]);setApplications([]);setReports([]);} },[user]);
-  useEffect(()=>{ loadPrograms(); },[]);
+  useEffect(()=>{ loadPrograms(); loadImpact(); },[]);
   useEffect(()=>{ if(notice){const t=setTimeout(()=>setNotice(''),5000);return()=>clearTimeout(t);} },[notice]);
 
-  async function loadPrograms(){
+  async function loadImpact(){\n    if(!supabase)return; const {data,error}=await supabase.rpc('get_public_impact'); if(!error)setImpact(data);\n  }\n  async function loadPrograms(){
     if(!supabase){setPrograms([]);setEvents([]);return;}
     const [p,e]=await Promise.all([
       supabase.from('programs').select('*').eq('published',true).order('created_at',{ascending:false}),
@@ -153,7 +153,7 @@ function App() {
 
   const Home=()=> <><section className="hero"><div className="hero-copy"><div className="eyebrow"><span/> A COMMUNITY FOR A GREENER TOMORROW</div><h1>Together, we can<br/><em>build a greener</em><br/>tomorrow.</h1><p className="hero-lead">A better planet starts with people who care. Discover local environmental action, share your skills and make sustainable living part of everyday life.</p><div className="hero-buttons"><button className="btn btn-primary btn-large" onClick={()=>go('join')}>Join our community <ArrowUpRight size={18}/></button><button className="text-link" onClick={()=>go('programs')}>Explore programs <span>↗</span></button></div><div className="hero-note"><span className="avatar-stack"><i>🌱</i><i>🌍</i><i>💚</i></span><span>Change grows when we grow together.</span></div></div><div className="hero-art"><div className="sun-orb"/><div className="art-label label-top">LIVE SUSTAINABLY</div><div className="leaf-illustration"><TreePine size={180} strokeWidth={0.8}/></div><div className="art-card"><span className="art-card-icon"><Sprout size={20}/></span><div><strong>Every action counts</strong><small>Start where you are.</small></div></div><div className="art-label label-bottom">ONE PLANET · ONE COMMUNITY</div></div></section>
     <section className="daily-slogan"><div><span className="eyebrow">TODAY’S ENVIRONMENTAL THOUGHT</span><h2>“{slogan}”</h2><small>Daily inspiration · {new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}</small></div><Leaf size={46}/></section>
-    <section className="impact-strip"><div><strong>—</strong><span>Waste collected</span></div><div><strong>—</strong><span>Trees planted</span></div><div><strong>—</strong><span>Volunteers</span></div><div><strong>—</strong><span>Drives conducted</span></div><p>Impact figures will appear here when verified activity data is connected.</p></section>
+    <section className="impact-strip"><div><strong>{impact?.waste_records??'—'}</strong><span>Verified waste actions</span></div><div><strong>{impact?.tree_records??'—'}</strong><span>Tree activity records</span></div><div><strong>{impact?.approved_volunteers??'—'}</strong><span>Approved volunteers</span></div><div><strong>{impact?.verified_actions??'—'}</strong><span>Verified contributions</span></div><p>Live aggregate counts from verified Supabase records. No sample impact numbers are presented as real.</p></section>
     <section className="section"><div className="section-head"><div><div className="eyebrow">WHERE CHANGE BEGINS</div><h2>Find your way to<br/><em>make a difference.</em></h2></div><p>Choose an area you care about. Every contribution—big or small—moves us towards a more sustainable future.</p></div><InitiativeCards/></section>
     <section className="home-events"><div className="section-head"><div><div className="eyebrow">TAKE PART LOCALLY</div><h2>Good things happen<br/><em>when we show up.</em></h2></div><button className="btn btn-outline" onClick={()=>go('programs')}>View programs <ArrowRight size={16}/></button></div>{events.length?<div className="event-list">{events.slice(0,3).map(ev=><EventRow key={ev.id} ev={ev}/>)}</div>:<div className="empty-state"><CalendarDays size={28}/><h3>New community events are on the way</h3><p>Published events will appear here once an organizer adds them.</p><button className="btn btn-primary" onClick={()=>go('join')}>Register your interest</button></div>}</section>
     <section className="cta"><div className="cta-leaf"><Leaf size={50}/></div><div><div className="eyebrow">THE FUTURE IS A SHARED PROJECT</div><h2>Let's make good things <em>grow.</em></h2><p>One community. Countless ways to help.</p></div><button className="btn btn-light" onClick={()=>go('join')}>Become a volunteer <ArrowUpRight size={18}/></button></section></>;
