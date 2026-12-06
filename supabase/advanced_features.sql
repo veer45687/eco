@@ -394,6 +394,7 @@ begin
     and coalesce(notification_preferences->>p_preference_key,'true') <> 'false';
 end;
 $ecohub_notify$;
+revoke all on function public.create_eco_notification(uuid,text,text,text,text) from public, anon, authenticated;
 
 create or replace function public.notify_event_registration()
 returns trigger language plpgsql security definer set search_path = public
