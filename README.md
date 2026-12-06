@@ -52,10 +52,14 @@ The schema includes profiles, programs, events, event registrations, volunteer a
 
 ## Google Form integration
 
-Open `src/config.js` and set:
+Set these optional public GitHub Actions repository variables (Settings → Secrets and variables → Actions → Variables):
 
-- `GOOGLE_FORM_EMBED_URL` to the Google Form's published embed URL (usually the form's `/viewform?embedded=true` URL).
-- `GOOGLE_FORM_PUBLIC_URL` to the public form link.
+- `VITE_GOOGLE_FORM_EMBED_URL` — published Google Form embed URL (usually `/viewform?embedded=true`).
+- `VITE_GOOGLE_FORM_PUBLIC_URL` — public form link.
+- `VITE_CONTACT_EMAIL` — organization contact email.
+- `VITE_INSTAGRAM_URL` and `VITE_FACEBOOK_URL` — official social profile URLs.
+
+These values are public in the browser bundle. Do not store secrets in them. Leave them unset until the organization has real destinations; the site will not show placeholder contact links.
 
 The embedded form is optional. The built-in volunteer form stores submissions in Supabase.
 
@@ -78,5 +82,5 @@ GitHub Pages hosts the frontend only. Supabase remains the backend and must be c
 
 - Impact counters deliberately show an empty marker until verified contribution records are wired into reporting. No fabricated impact figures are displayed.
 - Program/event cards shown when no programs are published are clearly labelled sample content; actual event dates are never invented.
-- The organizer area supports creating programs/events and reviewing applications/reports. Further production work should add audit logs, rate limiting, image storage rules, capacity enforcement, notification delivery, profile editing and comprehensive automated tests.
+- The organizer area supports creating programs/events and reviewing applications/reports. Event registration publication, date and capacity rules are enforced in the database and covered by a PostgreSQL integration workflow. Further production work should add audit logs, rate limiting, image storage rules, notification delivery, profile editing and broader end-to-end tests.
 - Contact email and map location in `src/config.js` / Contact page are starter values and must be replaced with the organization’s real details.
