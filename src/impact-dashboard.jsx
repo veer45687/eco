@@ -22,7 +22,7 @@ function BarChart({title,subtitle,items,valueKey='value',empty='No verified reco
   </section>;
 }
 
-export function ImpactDashboard({isAdmin=false,setNotice=()=>{}}) {
+export function ImpactDashboard({user,isAdmin=false,setNotice=()=>{}}) {
   const [records,setRecords]=useState([]);
   const [allRecords,setAllRecords]=useState([]);
   const [loading,setLoading]=useState(true);
@@ -70,7 +70,7 @@ export function ImpactDashboard({isAdmin=false,setNotice=()=>{}}) {
   async function addDrive(event) {
     event.preventDefault();
     if(!isAdmin||!supabase)return;
-    const payload={...form,people_reached:Number(form.people_reached)||0,waste_collected_kg:Number(form.waste_collected_kg)||0,trees_planted:Number(form.trees_planted)||0,water_saved_litres:Number(form.water_saved_litres)||0,verified:false};
+    const payload={...form,created_by:user?.id,people_reached:Number(form.people_reached)||0,waste_collected_kg:Number(form.waste_collected_kg)||0,trees_planted:Number(form.trees_planted)||0,water_saved_litres:Number(form.water_saved_litres)||0,verified:false};
     if(!payload.drive_name.trim()||!payload.area.trim()){setNotice('Enter the drive name and affected area.');return;}
     setSaving(true);
     const {error}=await supabase.from('drive_impact_records').insert(payload);
