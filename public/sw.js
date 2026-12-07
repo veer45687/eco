@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ecohub-static-v1';
+const CACHE_NAME = 'ecohub-static-v2';
 const OFFLINE_URL = './offline-learning.html';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './offline-learning.html', './icons/ecohub.svg'];
 
