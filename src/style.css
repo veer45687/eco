@@ -416,3 +416,94 @@ a,button{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){
   :where(button,.btn):not(:disabled):hover{transform:none}
 }
+
+
+/* Larger, presentation-friendly typography */
+html{font-size:17px}
+body{font-size:16px;line-height:1.7}
+p,li{font-size:1rem;line-height:1.75}
+small,.muted,.news-meta,.news-section-label small{font-size:.82rem;line-height:1.55}
+label,.field-label,.checkbox-line,.interest-options label{font-size:.92rem;line-height:1.6}
+.nav-links a{font-size:.9rem}
+.btn,.text-link,.inline-link,.news-action,.news-categories button,.news-load-more{font-size:.9rem}
+input,select,textarea{font-size:1rem!important}
+.pillar-card p,.program-body p,.dashboard-panel p,.form-card p,.contact-item span,.about-grid p{font-size:.96rem;line-height:1.75}
+.eyebrow,.news-kicker,.news-live-stamp,.news-section-label>span{font-size:.76rem;letter-spacing:1.3px}
+.program-meta,.event-row small,.hero-note,.footer,.privacy-note{font-size:.88rem}
+@media(max-width:600px){
+  body{font-size:16px}
+  p,li{font-size:.98rem}
+  small,.muted{font-size:.82rem}
+  .nav-links a{font-size:1rem}
+}
+
+/* Full-screen EcoHub stage / presentation mode */
+.presentation-mode{
+  position:fixed;inset:0;z-index:10000;isolation:isolate;overflow:hidden;
+  display:grid;place-items:center;min-height:100vh;min-height:100dvh;
+  padding:clamp(24px,5vw,72px);color:#f2f7ec;
+  background:radial-gradient(ellipse at 50% 45%,#315e3d 0%,#193e2b 43%,#0b2118 100%);
+  animation:presentation-fade-in .65s ease both;
+}
+.presentation-mode:before,.presentation-mode:after{
+  content:"";position:absolute;inset:-25%;z-index:-1;pointer-events:none;border-radius:50%;
+}
+.presentation-mode:before{
+  background:conic-gradient(from 0deg,transparent 0 18%,#b7d99a12 23%,transparent 35% 55%,#d8e9b80d 62%,transparent 75%);
+  animation:presentation-rotate 38s linear infinite;
+}
+.presentation-mode:after{
+  inset:0;border-radius:0;background:linear-gradient(120deg,transparent 20%,#d4e8bd08 50%,transparent 80%);
+  animation:presentation-shimmer 8s ease-in-out infinite alternate;
+}
+.presentation-ambient{position:absolute;z-index:-1;width:min(58vw,760px);aspect-ratio:1;border-radius:50%;filter:blur(2px);pointer-events:none}
+.presentation-ambient-one{top:-38%;left:-18%;background:radial-gradient(circle,#80a96b22,transparent 68%);animation:presentation-drift 14s ease-in-out infinite alternate}
+.presentation-ambient-two{right:-20%;bottom:-48%;background:radial-gradient(circle,#c5dca51b,transparent 68%);animation:presentation-drift 18s ease-in-out infinite alternate-reverse}
+.presentation-content{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:min(100%,1100px);animation:presentation-rise 1.15s cubic-bezier(.2,.75,.2,1) both}
+.presentation-logo-mark{
+  display:grid;place-items:center;width:clamp(132px,19vw,250px);aspect-ratio:1;border-radius:36%;
+  color:#e6f3d9;background:linear-gradient(145deg,#ffffff20,#ffffff05);
+  border:1px solid #dcebc94c;box-shadow:0 0 0 14px #d7e9c00a,0 0 90px #b7d99a2c,inset 0 1px #ffffff45;
+  animation:presentation-logo-arrive 1.5s cubic-bezier(.16,1,.3,1) both,presentation-glow 4.5s ease-in-out 1.5s infinite;
+}
+.presentation-leaf{width:58%;height:58%;filter:drop-shadow(0 8px 20px #b6d89a55);animation:presentation-leaf-sway 5s ease-in-out 1.4s infinite}
+.presentation-wordmark{margin-top:clamp(24px,4vh,42px);font:600 clamp(64px,11vw,148px)/.95 'DM Sans',sans-serif;letter-spacing:-.085em;color:#f4f7ed;text-shadow:0 10px 55px #06180f70;animation:presentation-text-in 1s .45s both}
+.presentation-wordmark span{color:#b7d59d}
+.presentation-rule{width:min(220px,34vw);height:1px;margin:clamp(22px,4vh,38px) 0;background:#e6f0d044;position:relative;overflow:hidden}
+.presentation-rule span{position:absolute;inset:0;background:#d6e9bd;transform:translateX(-100%);animation:presentation-rule-in 1.3s 1s ease forwards}
+.presentation-tagline{margin:0;color:#d9e8cb;font-size:clamp(12px,1.5vw,18px);font-weight:700;letter-spacing:clamp(2px,.5vw,6px);animation:presentation-text-in 1s .8s both}
+.presentation-subtitle{margin:16px 0 0;color:#c1d3b9;font-size:clamp(15px,1.65vw,21px);letter-spacing:.02em;animation:presentation-text-in 1s 1s both}
+.presentation-orbit{position:absolute;top:clamp(0px,2vh,25px);left:50%;width:clamp(220px,30vw,390px);aspect-ratio:1;border:1px solid #d8e9c018;border-radius:50%;transform:translateX(-50%);pointer-events:none}
+.presentation-orbit-two{width:clamp(270px,37vw,490px);border-style:dashed;border-color:#d8e9c012;animation:presentation-rotate 60s linear infinite}
+.presentation-exit{
+  position:absolute;top:clamp(16px,3vw,34px);right:clamp(16px,3vw,38px);z-index:2;
+  display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:10px 16px;
+  border:1px solid #e4efd34d;border-radius:999px;background:#ffffff10;color:#edf5e6;
+  font:600 13px 'DM Sans',sans-serif;cursor:pointer;backdrop-filter:blur(12px);
+  transition:background .2s ease,border-color .2s ease,transform .2s ease;
+}
+.presentation-exit:hover{background:#ffffff20;border-color:#e4efd388;transform:translateY(-2px)}
+.presentation-footer{position:absolute;bottom:clamp(18px,3vw,34px);left:20px;right:20px;display:flex;justify-content:center;align-items:center;gap:clamp(8px,1.6vw,22px);color:#a9c39a;font-size:clamp(9px,1vw,12px);font-weight:700;letter-spacing:clamp(1px,.22vw,2.5px);text-align:center}
+.presentation-footer i{font-style:normal;color:#e1edcf80}
+@keyframes presentation-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes presentation-rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes presentation-logo-arrive{0%{opacity:0;transform:scale(.35) rotate(-18deg);filter:blur(12px)}65%{opacity:1;transform:scale(1.06) rotate(3deg);filter:blur(0)}100%{transform:scale(1) rotate(0)}}
+@keyframes presentation-glow{0%,100%{box-shadow:0 0 0 14px #d7e9c00a,0 0 70px #b7d99a20,inset 0 1px #ffffff45}50%{box-shadow:0 0 0 22px #d7e9c00d,0 0 115px #b7d99a42,inset 0 1px #ffffff65}}
+@keyframes presentation-leaf-sway{0%,100%{transform:rotate(-5deg) scale(.98)}50%{transform:rotate(5deg) scale(1.03)}}
+@keyframes presentation-text-in{from{opacity:0;transform:translateY(18px);letter-spacing:.02em}to{opacity:1;transform:translateY(0)}}
+@keyframes presentation-rule-in{to{transform:translateX(0)}}
+@keyframes presentation-rotate{to{transform:translateX(-50%) rotate(360deg)}}
+@keyframes presentation-shimmer{from{transform:translateX(-12%);opacity:.3}to{transform:translateX(12%);opacity:.8}}
+@keyframes presentation-drift{from{transform:translate3d(-2%,0,0) scale(.95)}to{transform:translate3d(3%,4%,0) scale(1.08)}}
+@media(max-width:600px){
+  .presentation-mode{padding:24px 16px 74px}
+  .presentation-wordmark{font-size:clamp(62px,18vw,100px)}
+  .presentation-subtitle{max-width:320px;line-height:1.6}
+  .presentation-footer{flex-wrap:wrap;gap:6px 10px;max-width:90%;margin:auto;font-size:9px}
+  .presentation-exit{top:14px;right:14px;padding:9px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .presentation-mode,.presentation-content,.presentation-logo-mark,.presentation-leaf,.presentation-wordmark,.presentation-rule span,.presentation-orbit-two,.presentation-ambient-one,.presentation-ambient-two,.presentation-mode:before,.presentation-mode:after{
+    animation:none!important;transition:none!important
+  }
+}
