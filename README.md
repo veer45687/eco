@@ -1,101 +1,253 @@
 # EcoHub — A Platform for a Sustainable Future
 
-EcoHub connects community members, volunteers and organizers with environmental initiatives, cleanliness drives and sustainability programs.
+EcoHub is a community-focused sustainability platform that helps people discover environmental initiatives, volunteer for local programs, report community concerns and track verified contributions. It brings public information, volunteer workflows and organizer tools together in one responsive web application.
 
-## Technology and hosting
+**Repository:** https://github.com/veer45687/eco  
+**Frontend hosting:** GitHub Pages  
+**Backend:** Supabase
 
-- React 18 + Vite
-- Supabase Auth + PostgreSQL + Row Level Security
-- GitHub repository: https://github.com/veer45687/eco
-- GitHub Pages frontend deployment through GitHub Actions
-- Local development with Vite
-- Hash-based page routing so navigation works on GitHub Pages
+## Project objectives
 
-## Pages included
+- Make environmental programs and cleanliness drives easier to discover.
+- Connect volunteers, schools, community groups and organizers.
+- Support practical action across waste, recycling, water, energy, food and green spaces.
+- Keep participation and impact reporting transparent by distinguishing verified records from examples or unverified submissions.
 
-- Home: daily environmental slogan, initiative overview and verified-impact placeholders
-- Initiatives: six sustainability focus areas
-- Programs & Drives: search/filter, published program listings and upcoming events
-- Join Community: volunteer registration plus optional Google Forms embed
-- Volunteer Dashboard: personal event registrations, applications and environmental reports
-- About Us and Contact Us
-- Organizer/Admin: create programs and events, review volunteer applications and view environmental reports
+## Features
 
-## Run locally
+### Public website
+- Home page with a daily environmental message, sustainability focus areas and verified-impact summaries.
+- Initiative directory for waste management, recycling and reuse, renewable energy, water conservation, food waste reduction and environmental sustainability.
+- Searchable community programs and published upcoming events.
+- Volunteer registration with skills, interests and availability.
+- About and contact pages.
+- Responsive light/dark appearance and installable-web-app support where the browser supports it.
 
-1. Install Node.js 20 or later.
-2. Clone the repository.
-3. Run `npm install`.
-4. Copy `.env.example` to `.env.local`.
-5. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-6. Run `npm run dev` and open the local URL printed by Vite.
+### Signed-in community features
+- Supabase email/password authentication.
+- Personal dashboard for event registrations, volunteer applications and environmental reports.
+- Environmental concern reporting.
+- Community discussion board with replies and moderation/reporting controls.
+- Newsroom page with RSS-backed headlines, category filtering, search and locally saved bookmarks. News availability depends on the deployed Supabase Edge Function and the upstream publishers' feeds.
 
-## Supabase setup
+### Eco+ Hub and organizer tools
+- Eco+ Hub areas for impact, missions, verified local places, reporting, learning, calendar, community, reuse exchange, notifications, gallery and calculators.
+- Organizer/admin tools for publishing programs, events, challenges and announcements; reviewing volunteer activity; moderating community content; and verifying contributions.
+- Advanced data structures for EcoPoints, certificates, notifications, groups, marketplace listings and private evidence storage are provided by the optional advanced SQL migration.
 
-1. Create a Supabase project.
-2. Run `supabase/schema.sql` in the Supabase SQL Editor.
-3. In Authentication settings, configure the local and deployed site URLs and allowed redirect URLs.
-4. Create your first account through EcoHub.
-5. In the Supabase SQL Editor, assign organizer/admin access to your account:
+Features that require authentication, database migrations, organizer permissions or real published data will remain unavailable until the corresponding backend setup is complete. The interface does not treat sample program cards as confirmed events or unverified submissions as measured environmental impact.
 
-```sql
-update public.profiles
-set role = 'admin'
-where id = 'YOUR_AUTH_USER_UUID';
+## Technology stack
+
+| Area | Technology |
+| --- | --- |
+| UI | React 18 |
+| Build and development | Vite 6 |
+| Language | JavaScript (ES modules) and JSX |
+| Styling | CSS, responsive media queries, CSS variables |
+| Icons | lucide-react |
+| Backend client | Supabase JavaScript client |
+| Backend services | Supabase Auth, PostgreSQL, Row Level Security, RPC functions and Storage |
+| Maps | Leaflet and React Leaflet |
+| Hosting and CI/CD | GitHub Pages and GitHub Actions |
+| News aggregation | Supabase Edge Function using public RSS feeds |
+
+The current repository uses Vite and hash-based navigation. It is not a Next.js application.
+
+## Architecture and project structure
+
+```text
+eco/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml           # GitHub Pages build and deployment
+├── public/                      # Static assets, PWA manifest, service worker and icons
+├── src/
+│   ├── main.jsx                 # Application shell, navigation and core pages
+│   ├── style.css                # Shared styles and page-specific responsive styles
+│   ├── advanced.jsx             # Eco+ Hub workspace
+│   ├── admin-advanced.jsx       # Advanced organizer controls
+│   ├── impact-dashboard.jsx     # Impact dashboard
+│   ├── public-forum.jsx         # Community discussion board
+│   ├── news-page.jsx            # Newsroom interface
+│   ├── config.js                # Optional public form/contact/social settings
+│   └── lib/
+│       └── supabase.js          # Supabase client initialization
+├── supabase/
+│   ├── schema.sql               # Core tables, policies and database functions
+│   ├── advanced_features.sql    # Additive advanced feature migration
+│   └── functions/
+│       └── news-feed/           # RSS aggregation Edge Function
+├── .env.example
+├── index.html
+├── package.json
+└── vite.config.js
 ```
 
-Find the UUID in Supabase Authentication → Users. Do not make an untrusted user an admin.
+The tree above highlights the main application files; additional public assets and SQL scripts may be present. The application shell owns the main hash-based routes and shared header/footer. Feature areas are split into focused React modules, with shared styles in `src/style.css`. The Supabase client is initialized once and imported by the pages that need backend access.
 
-The schema includes profiles, programs, events, event registrations, volunteer applications, environmental reports, contribution records and contact messages. Row Level Security is enabled. Review policies and test with separate member and admin accounts before inviting real users.
+## Requirements
 
-**Never expose the Supabase service-role key in browser code or in GitHub.** The browser may use only the publishable/anon key. Admin privileges are enforced through Supabase policies, not merely hidden UI.
+- Node.js 20 or later.
+- npm.
+- A Supabase project for authentication and data-backed features.
+- Supabase CLI only if you plan to deploy Edge Functions from your machine.
 
-## Google Form integration
+## Installation and local development
 
-Set these optional public GitHub Actions repository variables (Settings → Secrets and variables → Actions → Variables):
+1. Clone the repository and enter the project directory:
 
-- `VITE_GOOGLE_FORM_EMBED_URL` — published Google Form embed URL (usually `/viewform?embedded=true`).
-- `VITE_GOOGLE_FORM_PUBLIC_URL` — public form link.
-- `VITE_CONTACT_EMAIL` — organization contact email.
-- `VITE_INSTAGRAM_URL` and `VITE_FACEBOOK_URL` — official social profile URLs.
+   ```bash
+   git clone https://github.com/veer45687/eco.git
+   cd eco
+   ```
 
-These values are public in the browser bundle. Do not store secrets in them. Leave them unset until the organization has real destinations; the site will not show placeholder contact links.
+2. Install dependencies:
 
-The embedded form is optional. The built-in volunteer form stores submissions in Supabase.
+   ```bash
+   npm install
+   ```
+
+3. Create a local environment file:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+4. Add your Supabase project URL and browser-safe publishable/anon key to `.env.local`:
+
+   ```dotenv
+   VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+   VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+   ```
+
+5. Start the Vite development server:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open the local URL printed by Vite (normally `http://localhost:5173`).
+
+Other optional public settings can be added to `.env.local`:
+
+```dotenv
+VITE_GOOGLE_FORM_EMBED_URL=
+VITE_GOOGLE_FORM_PUBLIC_URL=
+VITE_CONTACT_EMAIL=
+VITE_INSTAGRAM_URL=
+VITE_FACEBOOK_URL=
+```
+
+These values are embedded in the browser build and must not contain secrets. Leave them empty until the organization has confirmed public destinations.
+
+## Supabase backend setup
+
+1. Create a Supabase project.
+2. Open the Supabase SQL Editor and run `supabase/schema.sql`.
+3. Configure Authentication → URL Configuration with your local development URL and deployed website URL, including the allowed redirect URLs.
+4. Set the Supabase URL and publishable/anon key in the frontend environment.
+5. Create an account through EcoHub.
+6. If the account is an authorized organizer, assign its role in the SQL Editor:
+
+   ```sql
+   update public.profiles
+   set role = 'admin'
+   where id = 'YOUR_AUTH_USER_UUID';
+   ```
+
+   Obtain the UUID from Supabase Authentication → Users. Only grant elevated access to trusted organizers.
+
+The core schema contains the profile, program, event, registration, volunteer application, environmental report and contact-message data used by the main application. Row Level Security policies are part of the schema. Test access with separate member and organizer accounts before opening the platform to the public.
+
+### Optional advanced migration
+
+After the core schema, run `supabase/advanced_features.sql` to add the database structures and policies for advanced Eco+ Hub features such as EcoPoints, challenges, certificates, notifications, community groups, environmental locations, reuse listings, gallery submissions and private evidence storage.
+
+This migration creates the data structures and authorization rules; it does not automatically populate verified places, publish challenges, issue certificates or create real impact records. Organizers must review and publish genuine information. Review the storage and RLS policies before production use.
+
+**Security:** Never put a Supabase service-role key in frontend code, `.env.local`, GitHub Pages variables or any browser-visible setting. The frontend must use only the publishable/anon key. Authorization must be enforced by database policies, not by hiding buttons in the UI.
+
+## External services and integrations
+
+- **Supabase:** authentication, PostgreSQL data, Row Level Security, RPC functions and Storage.
+- **Google Forms (optional):** public embed and form links supplied through the optional Vite environment variables.
+- **News RSS feeds:** the newsroom requests the `news-feed` Supabase Edge Function, which aggregates configured public RSS sources. Publishers control feed availability and content; the page links back to the original publisher.
+- **Leaflet / React Leaflet:** map rendering in Eco+ Hub. Map tiles and any required attribution are subject to the configured tile provider's terms.
+- **GitHub Pages:** static frontend hosting.
+
+### Deploy the news Edge Function
+
+If the newsroom is included in your deployed build, deploy its Edge Function from the repository root using the Supabase CLI:
+
+```bash
+supabase functions deploy news-feed
+```
+
+The function uses configured public RSS feeds and does not require a frontend API key. Confirm each publisher's current feed terms and availability before production use.
+
+## Build and preview
+
+Create a production build:
+
+```bash
+npm run build
+```
+
+Preview the generated build locally:
+
+```bash
+npm run preview
+```
+
+The build output is written to `dist/`.
 
 ## GitHub Pages deployment
 
-The workflow `.github/workflows/deploy.yml` validates the Supabase deployment secrets, builds the Vite application and publishes `dist/` on pushes to `main`. It intentionally stops with a clear error if required backend settings are missing rather than deploying a front end whose sign-in and data features cannot work.
+The workflow at `.github/workflows/deploy.yml` builds and deploys the frontend when changes are pushed to `main`, or when manually started from the Actions tab.
 
-1. GitHub repository → Settings → Secrets and variables → Actions.
-2. Add repository secrets:
+1. In GitHub → Settings → Secrets and variables → Actions, configure:
    - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY` (Supabase anon or publishable key; never the service-role key)
-3. GitHub repository → Settings → Pages → set source to **GitHub Actions**. This one-time repository setting must be enabled by an owner; the workflow does not attempt to change repository settings because its token does not have admin permission.
-4. Push changes to `main` or manually run the workflow under Actions.
+   - `VITE_SUPABASE_ANON_KEY`
+2. In GitHub → Settings → Pages, choose **GitHub Actions** as the deployment source.
+3. Merge or push the intended changes to `main`, or run the deployment workflow manually.
 
-Expected URL: https://veer45687.github.io/eco/
+The Vite configuration uses `/eco/` as the production base path for GitHub Actions. The expected project site URL is:
 
-GitHub Pages hosts the frontend only. Supabase remains the backend and must be configured separately. The site will show no live events until organizers publish them in the database.
+https://veer45687.github.io/eco/
 
-## Important implementation notes
+GitHub Pages hosts only the frontend. Supabase and the news Edge Function remain separately hosted backend services. The deployment workflow currently warns when Supabase variables are absent; backend-dependent features will not work until they are configured.
 
-- Impact counters deliberately show an empty marker until verified contribution records are wired into reporting. No fabricated impact figures are displayed.
-- Program/event cards shown when no programs are published are clearly labelled sample content; actual event dates are never invented.
-- The organizer area supports creating programs/events and reviewing applications/reports. Event registration publication, date and capacity rules are enforced in the database and covered by a PostgreSQL integration workflow. Further production work should add audit logs, rate limiting, image storage rules, notification delivery, profile editing and broader end-to-end tests.
-- Contact email and map location in `src/config.js` / Contact page are starter values and must be replaced with the organization’s real details.
+## Screenshots and previews
 
+No maintained screenshot gallery is currently included in the repository. Add approved desktop and mobile captures under `docs/screenshots/` and link them here when available. Do not use sample data or placeholder captures to imply a live production deployment.
 
-## Advanced ecosystem migration
+## Quality and accessibility notes
 
-After the base schema, run `supabase/advanced_features.sql` in the Supabase SQL Editor. This additive migration introduces the data foundation for:
-- Verified EcoPoints, challenge submissions and review-driven point awards.
-- User impact summaries, certificates, notifications and preferences.
-- Community groups, approved local environmental locations and moderated reuse listings.
-- Learning resources, announcements and an approved campaign gallery.
-- Private evidence/photo storage buckets with authenticated ownership policies.
-- Extended environmental reports with optional coordinates and evidence paths.
+- Layouts use responsive CSS breakpoints and fluid sizing for common desktop, tablet and mobile widths.
+- Keyboard focus indicators and a skip-to-content link are provided.
+- Reduced-motion preferences are respected.
+- Supabase RLS is required for secure member and organizer data access.
+- Test authentication, volunteer registration, event registration, reporting, organizer actions, forum moderation and the newsroom Edge Function against a configured Supabase project before production launch.
 
-The migration is designed to be re-runnable. It creates private storage buckets and policies; uploaded evidence is not publicly exposed. Organizers must review challenge evidence before points are awarded. Contribution points are generated only when an organizer marks a contribution verified.
+## Contributing
 
-**Production note:** The migration adds database structures and authorization rules; it does not populate environmental locations, create real challenges, issue certificates, or generate real-world impact records. Organizers must publish verified content. Storage upload limits and MIME types are enforced by the bucket configuration. Review the policies with separate volunteer and organizer test accounts before launch.
+1. Fork the repository or create a feature branch.
+2. Keep changes focused and preserve existing workflows and database contracts.
+3. Run `npm install` and `npm run build` before opening a pull request.
+4. Include screenshots for visible UI changes when possible.
+5. Describe any new environment variables, SQL migrations, Edge Functions or external services in the pull request.
+6. Never commit secrets, private user data or unverified impact claims.
+
+## Roadmap
+
+- Add automated browser-based end-to-end coverage for key volunteer and organizer journeys.
+- Add approved screenshots and visual regression checks across common screen sizes.
+- Improve notification delivery through explicitly configured channels.
+- Add profile editing, audit trails and operational monitoring.
+- Expand newsroom imagery and source coverage only where publisher feed terms permit.
+- Continue accessibility testing with keyboard and assistive technology.
+
+## License
+
+No license is declared in this repository at the time of this documentation update. Add a license file before permitting reuse or redistribution.
