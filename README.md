@@ -208,21 +208,6 @@ npm run preview
 
 The build output is written to `dist/`.
 
-<!-- Keep the command reference above aligned with package.json. -->
-
-Create a production build:
-
-```bash
-npm run build
-```
-
-Preview the generated build locally:
-
-```bash
-npm run preview
-```
-
-The build output is written to `dist/`.
 
 ## GitHub Pages deployment
 
