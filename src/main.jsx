@@ -40,6 +40,36 @@ const samplePrograms = [
   { id:'sample-3', title:'Water Conservation Awareness', category:'Water Conservation', description:'Share simple water-saving practices and conservation ideas with neighbours.', venue:'Local community — details to be confirmed', event_date:null, status:'example' }
 ];
 
+
+const ecoFeatureSlides = [
+  { eyebrow:'MAKE A LOCAL DIFFERENCE', title:'Small actions. Real community impact.', body:'Find a cleanliness drive, join a tree-care activity or help your neighbourhood use resources more wisely.', icon:TreePine, action:'Explore programs', route:'programs', tone:'forest' },
+  { eyebrow:'YOUR GREEN JOURNEY', title:'Every contribution deserves to be seen.', body:'Track your participation, follow verified progress and celebrate the positive steps you take with others.', icon:Sprout, action:'View your impact', route:'impact', tone:'mint' },
+  { eyebrow:'PEOPLE POWER CHANGE', title:'There is a place for everyone here.', body:'Students, families, volunteers, schools and community groups can turn good intentions into shared action.', icon:HeartHandshake, action:'Join the community', route:'join', tone:'sun' }
+];
+function EcoFeatureCarousel({ onNavigate }) {
+  const [active,setActive] = useState(0);
+  useEffect(()=>{const timer=window.setInterval(()=>setActive(current=>(current+1)%ecoFeatureSlides.length),6500);return()=>window.clearInterval(timer);},[]);
+  const slide=ecoFeatureSlides[active]; const SlideIcon=slide.icon;
+  const move=(direction)=>setActive(current=>(current+direction+ecoFeatureSlides.length)%ecoFeatureSlides.length);
+  return <section className="eco-carousel" aria-label="Discover EcoHub features">
+    <div className="eco-carousel-copy" key={active}>
+      <span className="eyebrow"><span/>{slide.eyebrow}</span><h2>{slide.title}</h2><p>{slide.body}</p>
+      <button className="btn btn-primary" onClick={()=>onNavigate(slide.route)}>{slide.action}<ArrowUpRight size={16}/></button>
+    </div>
+    <div className={'eco-carousel-art tone-'+slide.tone} key={'art-'+active}>
+      <div className="eco-carousel-glow"/><div className="eco-carousel-orbit orbit-a"/><div className="eco-carousel-orbit orbit-b"/>
+      <div className="eco-carousel-icon"><SlideIcon size={74} strokeWidth={1.15}/></div>
+      <div className="eco-float-card float-top"><span>🌱</span><div><strong>One step at a time</strong><small>Build greener habits</small></div></div>
+      <div className="eco-float-card float-bottom"><span>💚</span><div><strong>Better together</strong><small>Community-powered change</small></div></div>
+    </div>
+    <div className="eco-carousel-controls">
+      <div className="eco-carousel-dots" role="group" aria-label="Choose feature slide">{ecoFeatureSlides.map((item,index)=><button key={item.title} className={active===index?'active':''} onClick={()=>setActive(index)} aria-label={'Show slide '+(index+1)} aria-pressed={active===index}/>)}</div>
+      <span className="eco-carousel-count">0{active+1} <i>/</i> 0{ecoFeatureSlides.length}</span>
+      <div className="eco-carousel-arrows"><button onClick={()=>move(-1)} aria-label="Previous slide">←</button><button onClick={()=>move(1)} aria-label="Next slide">→</button></div>
+    </div>
+  </section>;
+}
+
 function App() {
   const [route,setRoute] = useState(window.location.hash.replace(/^#\/?/,'') || 'home');
   const [user,setUser] = useState(null);
@@ -236,6 +266,7 @@ function App() {
 
   const Home=()=> <><section className="hero"><div className="hero-copy"><div className="eyebrow"><span/> A COMMUNITY FOR A GREENER TOMORROW</div><h1>Together, we can<br/><em>build a greener</em><br/>tomorrow.</h1><p className="hero-lead">A better planet starts with people who care. Discover local environmental action, share your skills and make sustainable living part of everyday life.</p><div className="hero-buttons"><button className="btn btn-primary btn-large" onClick={()=>go('join')}>Join our community <ArrowUpRight size={18}/></button><button className="text-link" onClick={()=>go('programs')}>Explore programs <span>↗</span></button></div><div className="hero-note"><span className="avatar-stack"><i>🌱</i><i>🌍</i><i>💚</i></span><span>Change grows when we grow together.</span></div></div><div className="hero-art"><div className="sun-orb"/><div className="art-label label-top">LIVE SUSTAINABLY</div><div className="leaf-illustration"><TreePine size={180} strokeWidth={0.8}/></div><div className="art-card"><span className="art-card-icon"><Sprout size={20}/></span><div><strong>Every action counts</strong><small>Start where you are.</small></div></div><div className="art-label label-bottom">ONE PLANET · ONE COMMUNITY</div></div></section>
     <section className="daily-slogan"><div><span className="eyebrow">TODAY’S ENVIRONMENTAL THOUGHT</span><h2>“{slogan}”</h2><small>Daily inspiration · {new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}</small></div><Leaf size={46}/></section>
+    <EcoFeatureCarousel onNavigate={go}/>
     <section className="impact-strip"><div><strong>{impact?.waste_records??'—'}</strong><span>Verified waste actions</span></div><div><strong>{impact?.tree_records??'—'}</strong><span>Tree activity records</span></div><div><strong>{impact?.approved_volunteers??'—'}</strong><span>Approved volunteers</span></div><div><strong>{impact?.verified_actions??'—'}</strong><span>Verified contributions</span></div><p>Live aggregate counts from verified Supabase records. No sample impact numbers are presented as real.</p></section>
     <section className="section"><div className="section-head"><div><div className="eyebrow">WHERE CHANGE BEGINS</div><h2>Find your way to<br/><em>make a difference.</em></h2></div><p>Choose an area you care about. Every contribution—big or small—moves us towards a more sustainable future.</p></div><InitiativeCards/></section>
     <section className="home-events"><div className="section-head"><div><div className="eyebrow">TAKE PART LOCALLY</div><h2>Good things happen<br/><em>when we show up.</em></h2></div><button className="btn btn-outline" onClick={()=>go('programs')}>View programs <ArrowRight size={16}/></button></div>{events.length?<div className="event-list">{events.slice(0,3).map(ev=><EventRow key={ev.id} ev={ev}/>)}</div>:<div className="empty-state"><CalendarDays size={28}/><h3>New community events are on the way</h3><p>Published events will appear here once an organizer adds them.</p><button className="btn btn-primary" onClick={()=>go('join')}>Register your interest</button></div>}</section>
