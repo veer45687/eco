@@ -76,6 +76,7 @@ eco/
 ├── supabase/
 │   ├── schema.sql               # Core tables, policies and database functions
 │   ├── advanced_features.sql    # Additive advanced feature migration
+│   ├── public_community_chat.sql # Public discussion board tables and policies
 │   └── functions/
 │       └── news-feed/           # RSS aggregation Edge Function
 ├── .env.example
@@ -160,9 +161,11 @@ These values are embedded in the browser build and must not contain secrets. Lea
 
 The core schema contains the profile, program, event, registration, volunteer application, environmental report and contact-message data used by the main application. Row Level Security policies are part of the schema. Test access with separate member and organizer accounts before opening the platform to the public.
 
-### Optional advanced migration
+### Optional feature migrations
 
-After the core schema, run `supabase/advanced_features.sql` to add the database structures and policies for advanced Eco+ Hub features such as EcoPoints, challenges, certificates, notifications, community groups, environmental locations, reuse listings, gallery submissions and private evidence storage.
+For the public community discussion board, run `supabase/public_community_chat.sql` after the core schema. This creates the discussion and report tables plus their access policies.
+
+For Eco+ Hub features, run `supabase/advanced_features.sql` to add the database structures and policies for advanced Eco+ Hub features such as EcoPoints, challenges, certificates, notifications, community groups, environmental locations, reuse listings, gallery submissions and private evidence storage.
 
 This migration creates the data structures and authorization rules; it does not automatically populate verified places, publish challenges, issue certificates or create real impact records. Organizers must review and publish genuine information. Review the storage and RLS policies before production use.
 
@@ -186,7 +189,26 @@ supabase functions deploy news-feed
 
 The function uses configured public RSS feeds and does not require a frontend API key. Confirm each publisher's current feed terms and availability before production use.
 
-## Build and preview
+## Build, validation and preview
+
+Install dependencies and create a production build:
+
+```bash
+npm install
+npm run build
+```
+
+The GitHub Actions workflow `.github/workflows/validate.yml` runs the same production build for pull requests targeting `main` and pushes to `main` or `feat/**` branches. It checks compilation and bundling; it is not a substitute for testing authenticated flows against a configured Supabase project.
+
+Preview the generated build locally:
+
+```bash
+npm run preview
+```
+
+The build output is written to `dist/`.
+
+<!-- Keep the command reference above aligned with package.json. -->
 
 Create a production build:
 
