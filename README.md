@@ -258,3 +258,31 @@ No maintained screenshot gallery is currently included in the repository. Add ap
 ## License
 
 No license is declared in this repository at the time of this documentation update. Add a license file before permitting reuse or redistribution.
+
+## EcoAI assistant and community AI
+
+EcoHub's AI experience uses a Supabase Edge Function so the provider key never appears in the browser.
+
+### Phase 1 features
+- EcoAI assistant in the Eco+ Hub with short conversation context and starter prompts.
+- Public community discussions can mention `@EcoAI`. The AI response is saved as a visibly labelled EcoAI reply, not as a fake human account.
+- AI replies are separate from member posts and can be hidden by moderators.
+- Private assistant conversation state is kept in the browser session and is not written to member profiles or the database.
+- The function requires a signed-in member, limits prompts and context, and enforces a default quota of 10 requests per user per UTC day.
+- Provider credentials are read only by the Edge Function. Never add them to `VITE_*` variables or frontend files.
+
+### Provider setup (free-first)
+The default adapter uses the Gemini Developer API Flash-Lite model. Free-tier access and quotas depend on provider eligibility and may change. Do not enable paid billing for this project as part of this setup. If the free tier is unavailable, EcoAI will return a clear setup/eligibility message and the existing educational guidance remains available. Review the provider's current data-use terms before sending any content; free-tier prompts may be used to improve provider services. Do not submit private information or sensitive personal data.
+
+Configure `GEMINI_API_KEY` as a Supabase Edge Function secret and optionally set `GEMINI_MODEL`. Keep both values out of Git and the frontend.
+
+```bash
+supabase secrets set GEMINI_API_KEY=YOUR_KEY
+supabase secrets set GEMINI_MODEL=gemini-2.5-flash-lite
+supabase functions deploy eco-ai
+```
+
+Apply `supabase/eco_ai.sql` in the Supabase SQL Editor after `supabase/public_community_chat.sql`. This repository change does not automatically alter the live Supabase database or deploy the Edge Function.
+
+### Safety and moderation
+EcoAI is labelled as AI, provides educational suggestions rather than authoritative local decisions, and does not invent verified impact figures. Community AI responses are visible only while their parent discussion is published; moderators can hide them. The daily quota is enforced in PostgreSQL, and the Edge Function verifies the member's Supabase session before processing requests.
