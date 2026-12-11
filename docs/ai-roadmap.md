@@ -45,11 +45,18 @@ AI only processes the selected public thread or a small sample of recent public 
 - **News Briefing:** summarise selected RSS headline excerpts while retaining the original publisher link; it does not claim to summarise the full article.
 - All four tools use the authenticated Edge Function and existing daily quota.
 ## Phase 5 — Organizer and accessibility tools
-- **Organizer Copilot:** summarize authorized, aggregated campaign and volunteer activity; draft announcements for human approval.
-- **Drive Planner:** draft schedules, task lists, volunteer roles and post-event follow-up plans.
-- **Voice and accessibility mode:** optional speech input/output, simpler explanations and multilingual assistance.
-- **Local knowledge retrieval:** answer from verified local authority guidance and approved EcoHub resources with source links.
-- **Sustainability learning analytics:** identify learning topics that need better educational content, using aggregated and privacy-conscious signals.
+**Implemented in the Phase 5 branch**
+- **Organizer Copilot:** available only after the Edge Function verifies the signed-in account has the `admin` or `organizer` role. It summarizes aggregate event registrations, volunteer application statuses and verified impact totals. It never sends member names, emails or phone numbers to the model.
+- **Drive Planner:** creates a safe, time-blocked draft plan with roles, accessibility considerations, preparation and follow-up. It does not create or publish an event.
+- **Voice and accessibility mode:** optional browser speech input/output, larger text and higher-contrast controls. Speech features depend on browser support and are user-initiated.
+- **Local knowledge retrieval:** answers from published EcoHub `learning_resources` only, returns available source links, and declines when no approved resource matches.
+- **Learning analytics:** deferred until an explicit opt-in, retention and guardian-aware privacy design is agreed. This release does not add behavioral tracking.
+
+**Data boundaries**
+- Organizer Copilot uses aggregate counts and verified impact totals only; all database access is checked server-side against the user's organizer/admin role.
+- Drive Planner creates temporary drafts only.
+- Local knowledge retrieval uses a small keyword-matched sample of published resources and does not crawl arbitrary websites.
+- Voice input/output is handled by the browser's speech APIs; users can type instead.
 
 ## Architecture and operating rules
 - Keep the existing React/Vite frontend and Supabase backend.
