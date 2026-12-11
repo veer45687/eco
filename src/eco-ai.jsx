@@ -22,6 +22,6 @@ export function EcoAIChat({user,compact=false}){
   {messages.length===1&&<div className="ecoai-quick-prompts"><span>TRY ASKING</span>{quickPrompts.map(prompt=><button type="button" key={prompt} onClick={()=>setDraft(prompt)}>{prompt}</button>)}</div>}
   <form className="ecoai-compose" onSubmit={e=>{e.preventDefault();sendMessage();}}><textarea value={draft} onChange={e=>setDraft(e.target.value)} rows="2" maxLength="1200" placeholder="Ask EcoAI a sustainability question…" aria-label="Message EcoAI"/><button type="submit" disabled={busy||!draft.trim()} aria-label="Send message"><Send size={17}/></button></form>
   {error&&<p className="ecoai-error" role="alert">{error}</p>}
-  <p className="ecoai-disclaimer">AI can make mistakes. Check important guidance with trusted local sources. Don’t share passwords, contact details or other private information. Conversations are not saved to your EcoHub profile.</p>
+  <p className="ecoai-disclaimer">AI can make mistakes. Messages are sent to the configured AI provider for processing and are not saved to your EcoHub profile. Provider data-use terms may apply. Don’t share passwords, contact details or other private information; verify important guidance with trusted local sources.</p>
  </section>;
 }
