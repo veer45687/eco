@@ -286,3 +286,6 @@ Apply `supabase/eco_ai.sql` in the Supabase SQL Editor after `supabase/public_co
 
 ### Safety and moderation
 EcoAI is labelled as AI, provides educational suggestions rather than authoritative local decisions, and does not invent verified impact figures. Community AI responses are visible only while their parent discussion is published; moderators can hide them. The daily quota is enforced in PostgreSQL, and the Edge Function verifies the member's Supabase session before processing requests.
+
+
+Full phased feature roadmap and safeguards: [docs/ai-roadmap.md](docs/ai-roadmap.md).
