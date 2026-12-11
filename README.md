@@ -299,3 +299,13 @@ The EcoAI Studio route adds five on-demand tools: EcoScan (JPG/PNG/WebP item ima
 
 ### Community Action Intelligence — Phase 4
 EcoHub adds Volunteer Match (published programs and upcoming events only), Impact Explainer (verified drive records only), Issue Report Assistant (drafts only; no automatic submission), and News Briefing (summaries of selected RSS excerpts with the original publisher link). The tools call the authenticated `eco-ai` Supabase Edge Function and reuse the existing per-user daily quota. Volunteer preferences are request-only and are not saved by this feature. Deploy the updated Edge Function after merging; no new SQL migration or provider secret is required.
+
+
+### Phase 4 — Action Intelligence
+The Action Intelligence page (`#/action-intelligence`) adds four authenticated tools:
+- **Volunteer Match** compares a member's latest volunteer application preferences with upcoming published events. It provides suggestions only and never registers or selects volunteers.
+- **Impact Explainer** explains aggregate figures calculated from verified drive records only.
+- **Issue Report Assistant** helps prepare a neutral report draft and identify optional missing details; it does not submit reports.
+- **News Briefing** summarizes the selected newsroom feed headline and publisher-provided summary, with a link to the original story. It does not fetch arbitrary URLs or independently verify the article.
+
+All requests use the existing `eco-ai` Supabase Edge Function and shared daily quota. No additional SQL migration, provider secret or paid integration is introduced. The Volunteer Match tool uses the member's latest `volunteer_applications` record and upcoming published `events`; the impact tool requires the existing `drive_impact_records` dashboard table. AI suggestions are advisory and do not replace organizer decisions, report submission or human verification.
