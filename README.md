@@ -29,6 +29,7 @@ EcoHub is a community-focused sustainability platform that helps people discover
 - Environmental concern reporting.
 - Community discussion board with replies and moderation/reporting controls.
 - EcoAI community intelligence: discussion summaries, selected-message translation, draft action plans, recurring-topic discovery and community FAQ suggestions.
+- EcoAI Studio: educational EcoScan image guidance, flexible Green Habit plans, Campaign Creator drafts, EcoLearning Tutor lessons and safe Reuse Idea suggestions.
 - Newsroom page with RSS-backed headlines, category filtering, search and locally saved bookmarks. News availability depends on the deployed Supabase Edge Function and the upstream publishers' feeds.
 
 ### Eco+ Hub and organizer tools
@@ -290,3 +291,7 @@ EcoAI is labelled as AI, provides educational suggestions rather than authoritat
 
 
 Full phased feature roadmap and safeguards: [docs/ai-roadmap.md](docs/ai-roadmap.md).
+
+
+### Phase 3 — EcoAI Studio
+The EcoAI Studio route adds five on-demand tools: EcoScan (JPG/PNG/WebP item image guidance), Green Habit Coach, Campaign Creator, EcoLearning Tutor and Reuse Idea Generator. All requests use the existing authenticated `eco-ai` Supabase Edge Function and the shared daily quota. EcoScan images are sent for one-time processing and are not stored by this application. The tool outputs are drafts/educational suggestions, not official local disposal decisions or verified impact data. The feature requires the already-configured Gemini provider and Edge Function deployment; no additional SQL migration or provider secret is introduced.
