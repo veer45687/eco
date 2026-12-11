@@ -18,6 +18,8 @@ alter table public.profiles
 
 alter table public.profiles enable row level security;
 
+drop policy if exists "Users can read own profile" on public.profiles;
+drop policy if exists "Users can update own profile" on public.profiles;
 drop policy if exists "profiles_select_own" on public.profiles;
 create policy "profiles_select_own"
   on public.profiles for select
@@ -31,7 +33,9 @@ create policy "profiles_update_own"
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
+-- Remove broad default grants before allowing only the profile operations the UI needs.
 -- Profile roles are deliberately not writable from the browser client.
+revoke all on table public.profiles from anon, authenticated;
 grant select on table public.profiles to authenticated;
 grant update (full_name, city) on table public.profiles to authenticated;
 
