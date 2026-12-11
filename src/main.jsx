@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowRight, ArrowUpRight, Leaf, Menu, X, LogIn, LogOut, Sprout, Recycle,
@@ -110,6 +110,7 @@ function App() {
   const [authMode,setAuthMode] = useState('login');
   const [menuOpen,setMenuOpen] = useState(false);
   const [presentationMode,setPresentationMode] = useState(false);
+  const presentationExitRef = useRef(null);
   const [dark,setDark] = useState(false);
   const [installPrompt,setInstallPrompt] = useState(null);
   const [notice,setNotice] = useState('');
@@ -136,6 +137,17 @@ function App() {
   useEffect(()=>{ const onHash=()=>setRoute(window.location.hash.replace(/^#\/?/,'') || 'home'); window.addEventListener('hashchange',onHash); return()=>window.removeEventListener('hashchange',onHash); },[]);
   useEffect(()=>{const closeOnEscape=(event)=>{if(event.key==='Escape'){setMenuOpen(false);setAuthOpen(false);setPresentationMode(false);}};window.addEventListener('keydown',closeOnEscape);return()=>window.removeEventListener('keydown',closeOnEscape);},[]);
   useEffect(()=>{const onFullscreenChange=()=>{if(!document.fullscreenElement)setPresentationMode(false);};document.addEventListener('fullscreenchange',onFullscreenChange);return()=>document.removeEventListener('fullscreenchange',onFullscreenChange);},[]);
+  useEffect(()=>{
+    if(!presentationMode)return;
+    const previousOverflow=document.body.style.overflow;
+    const previousActiveElement=document.activeElement;
+    document.body.style.overflow='hidden';
+    presentationExitRef.current?.focus({preventScroll:true});
+    return()=>{
+      document.body.style.overflow=previousOverflow;
+      if(previousActiveElement instanceof HTMLElement)previousActiveElement.focus({preventScroll:true});
+    };
+  },[presentationMode]);
   async function openPresentationMode(){
     setMenuOpen(false);setAuthOpen(false);setPresentationMode(true);
     try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.();}catch(error){/* The presentation overlay remains available if fullscreen permission is unavailable. */}
@@ -345,10 +357,10 @@ function App() {
   const pages={home:<Home/>,initiatives:<Initiatives/>,programs:<Programs/>,join:<Join/>,dashboard:<Dashboard/>,about:<About/>,contact:<ContactPage contact={contact} setContact={setContact} submitContact={submitContact} submitting={contactSubmitting}/>,advanced:<AdvancedHub user={user} isAdmin={isAdmin} setNotice={setNotice} go={go}/>,ai:<EcoTools user={user} setNotice={setNotice}/>,intelligence:<CommunityIntelligence user={user} setNotice={setNotice}/>, 'field-studio':<OrganizerStudio user={user} isAdmin={isAdmin} setNotice={setNotice}/>,impact:<ImpactDashboard user={user} isAdmin={isAdmin} setNotice={setNotice}/>,forum:<PublicForum user={user} profile={profile} isAdmin={isAdmin} setNotice={setNotice}/>,news:<NewsPage/>,admin:<Admin/>};
   return <div className={dark?'app dark':'app'}><a className="skip-link" href="#main-content">Skip to main content</a><Header/><main id="main-content">{pages[route]||<Home/>}</main><Footer/>{notice&&<div className="toast" role="status"><CheckCircle2 size={18}/>{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss">×</button></div>}{presentationMode&&<section className="presentation-mode" role="dialog" aria-modal="true" aria-label="EcoHub presentation screen">
     <div className="presentation-ambient presentation-ambient-one"/><div className="presentation-ambient presentation-ambient-two"/>
-    <button className="presentation-exit" type="button" onClick={closePresentationMode} aria-label="Exit presentation mode"><X size={22}/> <span>Exit presentation</span></button>
+    <button ref={presentationExitRef} className="presentation-exit" type="button" onClick={closePresentationMode} aria-label="Exit presentation mode"><X size={22}/> <span>Exit presentation</span></button>
     <div className="presentation-content">
       <div className="presentation-orbit presentation-orbit-one"/><div className="presentation-orbit presentation-orbit-two"/>
-      <div className="presentation-logo-mark"><Leaf className="presentation-leaf" strokeWidth={1.35}/></div>
+      <div className="presentation-logo-mark" aria-hidden="true"><span className="presentation-mark-orbit"/><Globe2 className="presentation-globe" strokeWidth={1.05}/><Leaf className="presentation-leaf" strokeWidth={1.35}/><span className="presentation-spark presentation-spark-one"/><span className="presentation-spark presentation-spark-two"/></div>
       <div className="presentation-wordmark">eco<span>hub</span></div>
       <div className="presentation-rule"><span/></div>
       <p className="presentation-tagline">A PLATFORM FOR A SUSTAINABLE FUTURE</p>
