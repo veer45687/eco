@@ -547,3 +547,29 @@ input,select,textarea{font-size:1rem!important}
 .forum-ai-reply>div{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:#456a46}.forum-ai-reply small{margin-left:auto;font-weight:400;color:#82917d}.forum-ai-reply p{font-size:12px;line-height:1.7;white-space:pre-wrap;margin:8px 0 0}
 @media(max-width:640px){.ecoai-messages{padding:13px;max-height:340px}.ecoai-message{max-width:96%}.ecoai-header{padding:13px}.forum-ai-reply{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.ecoai-thinking svg{animation:none}}
+
+/* EcoAI community intelligence — Phase 2 */
+.forum-ai-studio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 22px;align-items:center;margin:0 0 22px;padding:20px 22px;border:1px solid #dce8d6;border-radius:14px;background:linear-gradient(125deg,#f1f7ed,#fff 72%);box-shadow:0 12px 34px #314d2b0a}
+.forum-ai-studio h3{margin:6px 0;font:500 20px 'Playfair Display';color:#31563a}
+.forum-ai-studio p{margin:0;max-width:680px;font-size:11px;line-height:1.7;color:#778675}
+.forum-ai-studio>small{grid-column:1/-1;color:#899584;font-size:10px}
+.forum-ai-studio-actions{display:flex;gap:8px;flex-wrap:wrap}
+.forum-ai-studio-actions button,.forum-ai-post-tools button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d5e2ce;border-radius:7px;background:#fff;color:#466a42;padding:10px 12px;font:600 10px 'DM Sans';cursor:pointer;transition:background .2s,border-color .2s}
+.forum-ai-studio-actions button:hover,.forum-ai-post-tools button:hover{background:#edf5e9;border-color:#aec7a3}
+.forum-ai-studio-actions button:disabled,.forum-ai-post-tools button:disabled{opacity:.5;cursor:not-allowed}
+.forum-ai-post-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:11px}
+.forum-ai-post-tools button{padding:7px 9px;font-size:9px}
+.forum-ai-post-tools label{display:inline-flex;align-items:center;gap:5px;border:1px solid #d5e2ce;border-radius:7px;background:#fff;color:#66815d;padding:5px 8px}
+.forum-ai-post-tools select{max-width:100px;border:0;background:transparent;color:#466a42;font:600 9px 'DM Sans';outline-offset:3px}
+.forum-ai-tool-result{margin-top:12px;padding:15px 17px;border:1px solid #dce8d6;border-radius:10px;background:#f3f8ef;color:#3e603d}
+.forum-ai-tool-result strong{display:flex;align-items:center;gap:7px;font-size:11px;color:#426843}
+.forum-ai-tool-result p{margin:9px 0 0;white-space:pre-wrap;font-size:11px;line-height:1.8;color:#52664f}
+.forum-ai-tool-result button{margin-top:10px;border:0;background:transparent;color:#64815c;font:600 9px 'DM Sans';cursor:pointer}
+.forum-ai-tool-error{grid-column:1/-1;margin:0;color:#9a583c;font-size:10px}
+.app.dark .forum-ai-studio{background:#203a2a;border-color:#38563e}
+.app.dark .forum-ai-studio h3,.app.dark .forum-ai-tool-result strong{color:#e1ecd9}
+.app.dark .forum-ai-studio p,.app.dark .forum-ai-tool-result p{color:#bdcbb7}
+.app.dark .forum-ai-studio-actions button,.app.dark .forum-ai-post-tools button,.app.dark .forum-ai-post-tools label{background:#294633;border-color:#49664b;color:#d5e5ce}
+.app.dark .forum-ai-tool-result{background:#263f2e;border-color:#49664b;color:#d5e5ce}
+@media(max-width:760px){.forum-ai-studio{grid-template-columns:1fr}.forum-ai-studio-actions{width:100%}.forum-ai-studio-actions button{flex:1}.forum-ai-post-tools{gap:6px}.forum-ai-post-tools button{flex:0 0 auto}}
+@media(max-width:480px){.forum-ai-studio{padding:16px}.forum-ai-studio-actions{display:grid;grid-template-columns:1fr}.forum-ai-post-tools label{flex:1}.forum-ai-post-tools select{max-width:none}.forum-ai-tool-result{padding:12px}}

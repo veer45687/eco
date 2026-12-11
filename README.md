@@ -28,6 +28,7 @@ EcoHub is a community-focused sustainability platform that helps people discover
 - Personal dashboard for event registrations, volunteer applications and environmental reports.
 - Environmental concern reporting.
 - Community discussion board with replies and moderation/reporting controls.
+- EcoAI community intelligence: discussion summaries, selected-message translation, draft action plans, recurring-topic discovery and community FAQ suggestions.
 - Newsroom page with RSS-backed headlines, category filtering, search and locally saved bookmarks. News availability depends on the deployed Supabase Edge Function and the upstream publishers' feeds.
 
 ### Eco+ Hub and organizer tools
