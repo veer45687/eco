@@ -223,8 +223,17 @@ function App() {
       supabase.from('environmental_reports').select('*').eq('user_id',user.id).order('created_at',{ascending:false})
     ]);
     const failed=[pr,regs,apps,reps].find(result=>result.error);
-    if(failed)setNotice('Could not refresh your account data: '+failed.error.message);
+    const profilesTableMissing=Boolean(pr.error)&&(
+      pr.error.code==='PGRST205' ||
+      /public\\.profiles.*schema cache|relation .*profiles.*does not exist/i.test(pr.error.message||'')
+    );
+    if(profilesTableMissing){
+      setNotice('Your Supabase database is missing public.profiles. Run supabase/migrations/20261211_profiles_bootstrap.sql in the Supabase SQL Editor, then refresh this page.');
+    }else if(failed){
+      setNotice('Could not refresh your account data: '+failed.error.message);
+    }
     if(!pr.error)setProfile(pr.data);
+    else if(profilesTableMissing)setProfile({full_name:user.user_metadata?.full_name||'',role:'member'});
     if(!regs.error)setRegistrations(regs.data||[]);
     if(!apps.error)setApplications(apps.data||[]);
     if(!reps.error)setReports(reps.data||[]);
