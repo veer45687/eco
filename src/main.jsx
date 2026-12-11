@@ -73,7 +73,7 @@ function EcoFeatureCarousel({ onNavigate }) {
   </section>;
 }
 
-function ContactPage({ contact, setContact, submitContact }) {
+function ContactPage({ contact, setContact, submitContact, submitting }) {
   const update = (field) => (event) => setContact(current => ({ ...current, [field]: event.target.value }));
   return <section className="page-shell">
     <div className="page-hero">
@@ -95,7 +95,7 @@ function ContactPage({ contact, setContact, submitContact }) {
           <input required type="email" maxLength="254" placeholder="Email address" value={contact.email} onChange={update('email')}/>
           <input required maxLength="160" placeholder="Subject" value={contact.subject} onChange={update('subject')}/>
           <textarea required minLength="5" maxLength="5000" rows="5" placeholder="Your message or suggestion" value={contact.message} onChange={update('message')}/>
-          <button className="btn btn-primary" type="submit">Send message <ArrowUpRight size={16}/></button>
+          <button className="btn btn-primary" type="submit" disabled={submitting}>{submitting?'Sending…':'Send message'} <ArrowUpRight size={16}/></button>
         </form>
       </div>
     </div>
@@ -130,6 +130,7 @@ function App() {
   const [dailySlogan,setDailySlogan] = useState(null);
   const [volunteer,setVolunteer] = useState({full_name:'',email:'',contact_number:'',city:'',interests:[],skills:'',preferred_programs:'',availability:'',cleanliness_drives:false});
   const [contact,setContact] = useState({name:'',email:'',subject:'',message:''});
+  const [contactSubmitting,setContactSubmitting] = useState(false);
 
   const go = (next) => { window.location.hash = '#/'+next; setRoute(next); setMenuOpen(false); window.scrollTo({top:0,behavior:'smooth'}); };
   useEffect(()=>{ const onHash=()=>setRoute(window.location.hash.replace(/^#\/?/,'') || 'home'); window.addEventListener('hashchange',onHash); return()=>window.removeEventListener('hashchange',onHash); },[]);
@@ -270,11 +271,20 @@ function App() {
   }
   async function submitContact(e){
     e.preventDefault();
-    if(!supabase){setNotice('Contact form needs the Supabase backend configured.');return;}
+    if(!supabase){setNotice('Contact form is unavailable: '+supabaseConfigStatus.error);return;}
     const payload={name:contact.name.trim(),email:contact.email.trim(),subject:contact.subject.trim(),message:contact.message.trim()};
-    const {error}=await supabase.from('contact_messages').insert(payload);
-    setNotice(error?error.message:'Thanks for contacting EcoHub. Your message has been received.');
-    if(!error)setContact({name:'',email:'',subject:'',message:''});
+    if(payload.name.length<2||payload.name.length>100||payload.subject.length<2||payload.subject.length>160||payload.message.length<5||payload.message.length>5000){setNotice('Please check the form: name, subject and message must meet the displayed length limits.');return;}
+    setContactSubmitting(true);
+    try {
+      const {error}=await supabase.from('contact_messages').insert(payload);
+      if(error)throw error;
+      setNotice('Thanks for contacting EcoHub. Your message has been received.');
+      setContact({name:'',email:'',subject:'',message:''});
+    } catch(error) {
+      setNotice('Your message could not be sent: '+(error?.message||'Check your connection and try again.'));
+    } finally {
+      setContactSubmitting(false);
+    }
   }
   async function submitReport(e){
     e.preventDefault();
@@ -332,7 +342,7 @@ function App() {
   function PageHero({eyebrow,title,intro,children}){return <section className="page-shell"><div className="page-hero"><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{intro}</p></div><div className="page-content">{children}</div></section>;}
   function Stat({icon:Icon,label,value}){return <div className="stat-card"><Icon/><strong>{value}</strong><span>{label}</span></div>;}
 
-  const pages={home:<Home/>,initiatives:<Initiatives/>,programs:<Programs/>,join:<Join/>,dashboard:<Dashboard/>,about:<About/>,contact:<ContactPage contact={contact} setContact={setContact} submitContact={submitContact}/>,advanced:<AdvancedHub user={user} isAdmin={isAdmin} setNotice={setNotice} go={go}/>,ai:<EcoTools user={user} setNotice={setNotice}/>,intelligence:<CommunityIntelligence user={user} setNotice={setNotice}/>, 'field-studio':<OrganizerStudio user={user} isAdmin={isAdmin} setNotice={setNotice}/>,impact:<ImpactDashboard user={user} isAdmin={isAdmin} setNotice={setNotice}/>,forum:<PublicForum user={user} profile={profile} isAdmin={isAdmin} setNotice={setNotice}/>,news:<NewsPage/>,admin:<Admin/>};
+  const pages={home:<Home/>,initiatives:<Initiatives/>,programs:<Programs/>,join:<Join/>,dashboard:<Dashboard/>,about:<About/>,contact:<ContactPage contact={contact} setContact={setContact} submitContact={submitContact} submitting={contactSubmitting}/>,advanced:<AdvancedHub user={user} isAdmin={isAdmin} setNotice={setNotice} go={go}/>,ai:<EcoTools user={user} setNotice={setNotice}/>,intelligence:<CommunityIntelligence user={user} setNotice={setNotice}/>, 'field-studio':<OrganizerStudio user={user} isAdmin={isAdmin} setNotice={setNotice}/>,impact:<ImpactDashboard user={user} isAdmin={isAdmin} setNotice={setNotice}/>,forum:<PublicForum user={user} profile={profile} isAdmin={isAdmin} setNotice={setNotice}/>,news:<NewsPage/>,admin:<Admin/>};
   return <div className={dark?'app dark':'app'}><a className="skip-link" href="#main-content">Skip to main content</a><Header/><main id="main-content">{pages[route]||<Home/>}</main><Footer/>{notice&&<div className="toast" role="status"><CheckCircle2 size={18}/>{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss">×</button></div>}{presentationMode&&<section className="presentation-mode" role="dialog" aria-modal="true" aria-label="EcoHub presentation screen">
     <div className="presentation-ambient presentation-ambient-one"/><div className="presentation-ambient presentation-ambient-two"/>
     <button className="presentation-exit" type="button" onClick={closePresentationMode} aria-label="Exit presentation mode"><X size={22}/> <span>Exit presentation</span></button>
