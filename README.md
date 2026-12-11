@@ -299,3 +299,13 @@ The EcoAI Studio route adds five on-demand tools: EcoScan (JPG/PNG/WebP item ima
 
 ### Community Action Intelligence — Phase 4
 EcoHub adds Volunteer Match (published programs and upcoming events only), Impact Explainer (verified drive records only), Issue Report Assistant (drafts only; no automatic submission), and News Briefing (summaries of selected RSS excerpts with the original publisher link). The tools call the authenticated `eco-ai` Supabase Edge Function and reuse the existing per-user daily quota. Volunteer preferences are request-only and are not saved by this feature. Deploy the updated Edge Function after merging; no new SQL migration or provider secret is required.
+
+
+### Phase 5 — EcoHub Field Studio
+The Field Studio route (`#/field-studio`) introduces:
+- **Organizer Copilot:** an organizer/admin-only briefing based on aggregate event registration counts, volunteer application statuses and verified impact totals. The Edge Function checks the user's role server-side and excludes member contact details.
+- **Drive Planner:** drafts a safe, time-blocked community activity plan, including preparation, accessibility, roles and follow-up. It does not create or publish events.
+- **Voice & Accessibility:** optional browser speech input/output, larger text and higher-contrast display controls. Browser support varies; typing remains available.
+- **Local Knowledge:** answers using published EcoHub `learning_resources` only and returns source links where supplied. It does not crawl arbitrary websites and will decline when no approved source matches.
+
+These tools reuse the authenticated `eco-ai` Edge Function, existing Gemini configuration and daily quota. No new provider key is introduced. Organizer Copilot requires the existing profile role to be `admin` or `organizer`. Local Knowledge requires the optional advanced feature migration and published resources. Learning analytics are deliberately deferred until an explicit opt-in and privacy/retention design is approved.
