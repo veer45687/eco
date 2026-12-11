@@ -37,13 +37,13 @@ AI only processes the selected public thread or a small sample of recent public 
 - **Reuse Idea Generator:** safe, ordinary-item reuse and recycling suggestions with hazardous-item cautions.
 - All tools reuse the authenticated EcoAI Edge Function and shared daily quota. Results are temporary and are not automatically published or treated as verified information.
 
-## Phase 4 — Volunteer and impact intelligence
-- **Volunteer Match:** suggest opportunities using only the member's selected interests, skills, availability and chosen locality.
-- **Impact Explainer:** explain verified dashboard records and trends in plain language; never estimate or fabricate unverified results.
-- **Issue Report Assistant:** help clarify a report, categorize it and identify missing non-sensitive details before submission.
-- **News Briefing:** summarize selected newsroom articles, preserve publisher links and distinguish article facts from AI explanations.
-Volunteer selection, report status, contribution verification and EcoPoints remain controlled by existing database rules and authorized humans.
-
+## Phase 4 — Community action intelligence
+**Implemented in PR #20**
+- **Volunteer Match:** match selected interests, skills, availability and optional locality against currently published programs and upcoming published events only. Preferences are request-only and are not saved.
+- **Impact Explainer:** explain aggregates calculated from verified drive records only; no generated impact values or unsupported causal claims.
+- **Issue Report Assistant:** produce a neutral report draft for user review; it never submits the report or assigns blame.
+- **News Briefing:** summarise selected RSS headline excerpts while retaining the original publisher link; it does not claim to summarise the full article.
+- All four tools use the authenticated Edge Function and existing daily quota.
 ## Phase 5 — Organizer and accessibility tools
 - **Organizer Copilot:** summarize authorized, aggregated campaign and volunteer activity; draft announcements for human approval.
 - **Drive Planner:** draft schedules, task lists, volunteer roles and post-event follow-up plans.
