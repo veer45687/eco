@@ -19,12 +19,14 @@ EcoAI should make the existing EcoHub platform more useful without replacing its
 - Verify the complete flow in a staging Supabase project before enabling it publicly.
 
 ## Phase 2 — Community intelligence
-- **Discussion summarizer:** members can request a short summary of a long public thread.
-- **Topic clustering:** group similar public discussions by theme so repeated concerns are easier to find.
-- **Bilingual community helper:** translate an individual public post or AI answer between supported languages while retaining the original.
-- **Community action planner:** turn a selected thread into a draft checklist with roles, materials, permissions and follow-up tasks.
-- **AI FAQ builder:** suggest answers to recurring questions using approved EcoHub learning resources.
-AI must only process the selected public thread or content the member explicitly submits. It must not silently read private messages.
+**Implemented in PR #18**
+- **Discussion summarizer:** members can request a short summary of a selected public thread, including its concern, ideas and constructive next step.
+- **Topic discovery:** identify recurring qualitative themes across up to 20 recent public discussions without inventing counts or claiming statistical representativeness.
+- **Bilingual helper:** translate a selected public post into Hindi, English or Punjabi while retaining the original.
+- **Community action planner:** turn a selected thread into a draft plan with safe tasks, volunteer roles, permission checks and follow-up steps.
+- **Community FAQ builder:** draft up to five questions and answers from recent public discussions, flagging gaps that need trusted local sources.
+- All outputs are on-demand, temporary UI results; they are not automatically published or stored as facts.
+AI only processes the selected public thread or a small sample of recent public top-level posts for community-wide insights. It never silently reads private messages.
 
 ## Phase 3 — Everyday sustainability tools
 - **EcoScan:** optional image-based educational guidance for common waste categories, with uncertainty and local collection-rule caveats.
