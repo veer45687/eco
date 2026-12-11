@@ -6,7 +6,7 @@ import {
   Search, Moon, SunMedium, CheckCircle2, Mail, Instagram, Facebook,
   Award, ClipboardList, LayoutDashboard, Globe2, ShieldCheck, HandHeart
 } from 'lucide-react';
-import { supabase } from './lib/supabase';
+import { supabase, supabaseConfigStatus } from './lib/supabase';
 import { AdminAdvanced } from './admin-advanced';
 import { ImpactDashboard } from './impact-dashboard';
 import { PublicForum } from './public-forum';
@@ -73,6 +73,35 @@ function EcoFeatureCarousel({ onNavigate }) {
   </section>;
 }
 
+function ContactPage({ contact, setContact, submitContact, submitting }) {
+  const update = (field) => (event) => setContact(current => ({ ...current, [field]: event.target.value }));
+  return <section className="page-shell">
+    <div className="page-hero">
+      <div className="eyebrow">LET’S CONNECT</div>
+      <h1>Have an idea?<br/><em>We’d love to hear.</em></h1>
+      <p>Share a question, suggestion or partnership idea with the EcoHub team.</p>
+    </div>
+    <div className="page-content">
+      <div className="contact-layout">
+        <div className="contact-details">
+          {CONTACT_EMAIL&&<div className="contact-item"><Mail/><div><strong>Email</strong><a href={'mailto:'+CONTACT_EMAIL}>{CONTACT_EMAIL}</a></div></div>}
+          <div className="contact-item"><MapPin/><div><strong>Location</strong><span>Community-based · Location details to be added</span></div></div>
+          <div className="contact-item"><Users/><div><strong>Community partnerships</strong><span>Schools, NGOs, local groups and volunteers are welcome.</span></div></div>
+          <div className="map-placeholder"><MapPin size={30}/><strong>Community map</strong><span>Add an organization location or map embed when available.</span></div>
+        </div>
+        <form className="form-card contact-form" onSubmit={submitContact}>
+          <h3>Send us a message</h3>
+          <input required maxLength="100" placeholder="Your name" value={contact.name} onChange={update('name')}/>
+          <input required type="email" maxLength="254" placeholder="Email address" value={contact.email} onChange={update('email')}/>
+          <input required maxLength="160" placeholder="Subject" value={contact.subject} onChange={update('subject')}/>
+          <textarea required minLength="5" maxLength="5000" rows="5" placeholder="Your message or suggestion" value={contact.message} onChange={update('message')}/>
+          <button className="btn btn-primary" type="submit" disabled={submitting}>{submitting?'Sending…':'Send message'} <ArrowUpRight size={16}/></button>
+        </form>
+      </div>
+    </div>
+  </section>;
+}
+
 function App() {
   const [route,setRoute] = useState(window.location.hash.replace(/^#\/?/,'') || 'home');
   const [user,setUser] = useState(null);
@@ -101,6 +130,7 @@ function App() {
   const [dailySlogan,setDailySlogan] = useState(null);
   const [volunteer,setVolunteer] = useState({full_name:'',email:'',contact_number:'',city:'',interests:[],skills:'',preferred_programs:'',availability:'',cleanliness_drives:false});
   const [contact,setContact] = useState({name:'',email:'',subject:'',message:''});
+  const [contactSubmitting,setContactSubmitting] = useState(false);
 
   const go = (next) => { window.location.hash = '#/'+next; setRoute(next); setMenuOpen(false); window.scrollTo({top:0,behavior:'smooth'}); };
   useEffect(()=>{ const onHash=()=>setRoute(window.location.hash.replace(/^#\/?/,'') || 'home'); window.addEventListener('hashchange',onHash); return()=>window.removeEventListener('hashchange',onHash); },[]);
@@ -115,10 +145,20 @@ function App() {
     try{if(document.fullscreenElement)await document.exitFullscreen?.();}catch(error){/* Keep the close control functional if fullscreen exit is unavailable. */}
   }
   useEffect(()=>{
-    if(!supabase) return;
-    supabase.auth.getSession().then(({data})=>setUser(data.session?.user ?? null));
+    if(!supabase) {
+      setNotice('Supabase is not connected: '+supabaseConfigStatus.error);
+      return;
+    }
+    let active=true;
+    supabase.auth.getSession()
+      .then(({data,error})=>{
+        if(!active)return;
+        if(error)setNotice('Supabase session check failed: '+error.message);
+        setUser(data?.session?.user ?? null);
+      })
+      .catch(error=>{if(active)setNotice('Could not connect to Supabase: '+(error?.message||'Check the project URL and publishable key.'));});
     const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setUser(session?.user ?? null));
-    return()=>subscription.unsubscribe();
+    return()=>{active=false;subscription.unsubscribe();};
   },[]);
   useEffect(()=>{ if(user) loadAccount(); else {setProfile(null);setRegistrations([]);setApplications([]);setReports([]);} },[user]);
   useEffect(()=>{ loadPrograms(); loadImpact(); loadDailySlogan(); },[]);
@@ -231,10 +271,20 @@ function App() {
   }
   async function submitContact(e){
     e.preventDefault();
-    if(!supabase){setNotice('Contact form needs the Supabase backend configured.');return;}
-    const {error}=await supabase.from('contact_messages').insert(contact);
-    setNotice(error?error.message:'Thanks for contacting EcoHub. Your message has been received.');
-    if(!error)setContact({name:'',email:'',subject:'',message:''});
+    if(!supabase){setNotice('Contact form is unavailable: '+supabaseConfigStatus.error);return;}
+    const payload={name:contact.name.trim(),email:contact.email.trim(),subject:contact.subject.trim(),message:contact.message.trim()};
+    if(payload.name.length<2||payload.name.length>100||payload.subject.length<2||payload.subject.length>160||payload.message.length<5||payload.message.length>5000){setNotice('Please check the form: name, subject and message must meet the displayed length limits.');return;}
+    setContactSubmitting(true);
+    try {
+      const {error}=await supabase.from('contact_messages').insert(payload);
+      if(error)throw error;
+      setNotice('Thanks for contacting EcoHub. Your message has been received.');
+      setContact({name:'',email:'',subject:'',message:''});
+    } catch(error) {
+      setNotice('Your message could not be sent: '+(error?.message||'Check your connection and try again.'));
+    } finally {
+      setContactSubmitting(false);
+    }
   }
   async function submitReport(e){
     e.preventDefault();
@@ -287,14 +337,12 @@ function App() {
 
   const About=()=> <PageHero eyebrow="ABOUT ECOHUB" title={<>A greener future<br/><em>is a shared effort.</em></>} intro="EcoHub is a community-first platform designed to make environmental participation easier to discover, organize and sustain."><div className="about-grid"><article><span className="pillar-icon"><Globe2/></span><h3>Our vision</h3><p>Communities where sustainable choices are accessible, practical and part of everyday life.</p></article><article><span className="pillar-icon"><Sprout/></span><h3>Our mission</h3><p>Connect people, volunteers and organizations with meaningful environmental initiatives.</p></article><article><span className="pillar-icon"><Users/></span><h3>Why community matters</h3><p>Collective participation helps local knowledge, shared responsibility and consistent action grow.</p></article></div><div className="about-story"><div className="about-art"><TreePine size={110}/></div><div><div className="eyebrow">OUR APPROACH</div><h2>Make participation <em>simple and meaningful.</em></h2><p>EcoHub brings discovery, volunteering, event registration and contribution tracking into one accessible experience. The platform is designed to grow with local communities and environmental partners.</p><p>We believe progress should be transparent. Impact statistics and achievements should be based on verified records—not invented numbers or unverified claims.</p></div></div></PageHero>;
 
-  const Contact=()=> <PageHero eyebrow="LET’S CONNECT" title={<>Have an idea?<br/><em>We’d love to hear.</em></>} intro="Share a question, suggestion or partnership idea with the EcoHub team."><div className="contact-layout"><div className="contact-details">{CONTACT_EMAIL&&<div className="contact-item"><Mail/><div><strong>Email</strong><a href={'mailto:'+CONTACT_EMAIL}>{CONTACT_EMAIL}</a></div></div>}<div className="contact-item"><MapPin/><div><strong>Location</strong><span>Community-based · Location details to be added</span></div></div><div className="contact-item"><Users/><div><strong>Community partnerships</strong><span>Schools, NGOs, local groups and volunteers are welcome.</span></div></div><div className="map-placeholder"><MapPin size={30}/><strong>Community map</strong><span>Add an organization location or map embed when available.</span></div></div><form className="form-card contact-form" onSubmit={submitContact}><h3>Send us a message</h3><input required placeholder="Your name" value={contact.name} onChange={e=>setContact({...contact,name:e.target.value})}/><input required type="email" placeholder="Email address" value={contact.email} onChange={e=>setContact({...contact,email:e.target.value})}/><input required placeholder="Subject" value={contact.subject} onChange={e=>setContact({...contact,subject:e.target.value})}/><textarea required rows="5" placeholder="Your message or suggestion" value={contact.message} onChange={e=>setContact({...contact,message:e.target.value})}/><button className="btn btn-primary">Send message <ArrowUpRight size={16}/></button></form></div></PageHero>;
-
   const Admin=()=> <PageHero eyebrow="ORGANIZER WORKSPACE" title={<>Community<br/><em>management.</em></>} intro="Organizer tools for reviewing activity and publishing environmental programs.">{!isAdmin?<div className="empty-state"><ShieldCheck/><h3>Organizer access required</h3><p>This area is restricted to accounts assigned the organizer or admin role in Supabase.</p></div> :<><div className="admin-grid"><div className="dashboard-panel"><h3>Create a program</h3><form className="admin-form" onSubmit={createProgram}><input name="title" required placeholder="Program title"/><input name="category" required placeholder="Category (e.g. Recycling)"/><textarea name="description" required rows="3" placeholder="Program description"/><label className="checkbox-line"><input name="published" type="checkbox"/> Publish immediately</label><button className="btn btn-primary">Save program</button></form></div><div className="dashboard-panel"><h3>Schedule an event</h3><form className="admin-form" onSubmit={createEvent}><input name="title" required placeholder="Event title"/><input name="venue" placeholder="Venue or locality"/><input name="event_date" type="datetime-local" required/><textarea name="description" rows="3" placeholder="Event details"/><label className="checkbox-line"><input name="published" type="checkbox"/> Publish immediately</label><button className="btn btn-primary">Save event</button></form></div></div><div className="dashboard-panel admin-list"><h3>Volunteer applications ({adminApplications.length})</h3>{adminApplications.length?adminApplications.map(a=><div className="admin-row" key={a.id}><div><strong>{a.full_name}</strong><small>{a.email} · {a.city||'Location not provided'}</small></div><select value={a.status} onChange={e=>updateApplicationStatus(a.id,e.target.value)}><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="approved">Approved</option><option value="declined">Declined</option></select></div>):<p className="muted">No applications have been received yet.</p>}</div><div className="dashboard-panel admin-list"><h3>Environmental reports ({adminReports.length})</h3>{adminReports.length?adminReports.map(r=><div className="admin-row" key={r.id}><div><strong>{r.title}</strong><small>{r.category} · {r.area||'Area not provided'}</small></div><select value={r.status} onChange={e=>updateReportStatus(r.id,e.target.value)}><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></div>):<p className="muted">No reports have been submitted yet.</p>}</div><AdminAdvanced user={user} setNotice={setNotice}/></>}</PageHero>;
 
   function PageHero({eyebrow,title,intro,children}){return <section className="page-shell"><div className="page-hero"><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{intro}</p></div><div className="page-content">{children}</div></section>;}
   function Stat({icon:Icon,label,value}){return <div className="stat-card"><Icon/><strong>{value}</strong><span>{label}</span></div>;}
 
-  const pages={home:<Home/>,initiatives:<Initiatives/>,programs:<Programs/>,join:<Join/>,dashboard:<Dashboard/>,about:<About/>,contact:<Contact/>,advanced:<AdvancedHub user={user} isAdmin={isAdmin} setNotice={setNotice} go={go}/>,ai:<EcoTools user={user} setNotice={setNotice}/>,intelligence:<CommunityIntelligence user={user} setNotice={setNotice}/>, 'field-studio':<OrganizerStudio user={user} isAdmin={isAdmin} setNotice={setNotice}/>,impact:<ImpactDashboard user={user} isAdmin={isAdmin} setNotice={setNotice}/>,forum:<PublicForum user={user} profile={profile} isAdmin={isAdmin} setNotice={setNotice}/>,news:<NewsPage/>,admin:<Admin/>};
+  const pages={home:<Home/>,initiatives:<Initiatives/>,programs:<Programs/>,join:<Join/>,dashboard:<Dashboard/>,about:<About/>,contact:<ContactPage contact={contact} setContact={setContact} submitContact={submitContact} submitting={contactSubmitting}/>,advanced:<AdvancedHub user={user} isAdmin={isAdmin} setNotice={setNotice} go={go}/>,ai:<EcoTools user={user} setNotice={setNotice}/>,intelligence:<CommunityIntelligence user={user} setNotice={setNotice}/>, 'field-studio':<OrganizerStudio user={user} isAdmin={isAdmin} setNotice={setNotice}/>,impact:<ImpactDashboard user={user} isAdmin={isAdmin} setNotice={setNotice}/>,forum:<PublicForum user={user} profile={profile} isAdmin={isAdmin} setNotice={setNotice}/>,news:<NewsPage/>,admin:<Admin/>};
   return <div className={dark?'app dark':'app'}><a className="skip-link" href="#main-content">Skip to main content</a><Header/><main id="main-content">{pages[route]||<Home/>}</main><Footer/>{notice&&<div className="toast" role="status"><CheckCircle2 size={18}/>{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss">×</button></div>}{presentationMode&&<section className="presentation-mode" role="dialog" aria-modal="true" aria-label="EcoHub presentation screen">
     <div className="presentation-ambient presentation-ambient-one"/><div className="presentation-ambient presentation-ambient-two"/>
     <button className="presentation-exit" type="button" onClick={closePresentationMode} aria-label="Exit presentation mode"><X size={22}/> <span>Exit presentation</span></button>
