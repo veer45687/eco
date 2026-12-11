@@ -309,3 +309,25 @@ The Field Studio route (`#/field-studio`) introduces:
 - **Local Knowledge:** answers using published EcoHub `learning_resources` only and returns source links where supplied. It does not crawl arbitrary websites and will decline when no approved source matches.
 
 These tools reuse the authenticated `eco-ai` Edge Function, existing Gemini configuration and daily quota. No new provider key is introduced. Organizer Copilot requires the existing profile role to be `admin` or `organizer`. Local Knowledge requires the optional advanced feature migration and published resources. Learning analytics are deliberately deferred until an explicit opt-in and privacy/retention design is approved.
+
+
+## Supabase frontend configuration
+
+The Vite frontend reads its Supabase settings at **build time**. For local development, copy `.env.example` to `.env.local` in the repository root (Vite does not automatically load a file named `.env.example`), then confirm these values are present:
+
+```dotenv
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_LEGACY_ANON_KEY
+```
+
+The frontend also accepts `VITE_SUPABASE_PUBLISHABLE_KEY` as the key variable name. Use only the Supabase publishable key (or legacy anon JWT) in browser builds. **Never put a service-role or `sb_secret_` key in a `VITE_*` variable.**
+
+For GitHub Pages, add the project URL and publishable/anon key as GitHub Actions repository secrets/variables, or as secrets/variables in the `github-pages` environment:
+- `VITE_SUPABASE_URL` (or `SUPABASE_URL`)
+- `VITE_SUPABASE_ANON_KEY` (or `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_ANON_KEY`, or `SUPABASE_PUBLISHABLE_KEY`)
+
+The Pages build job now reads both repository-level and `github-pages` environment configuration and stops with a clear error instead of silently publishing a site with Supabase disabled. Changes to these values require a fresh GitHub Pages build/deployment.
+
+## Contact form database setup
+
+For an existing Supabase project, run `supabase/contact_messages_access.sql` once in the Supabase SQL Editor. It enables validated public message submission while keeping message reading restricted to authenticated organizers/admins. The form's React component is kept stable outside the main app component so typing does not remount the form or lose cursor focus.
