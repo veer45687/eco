@@ -237,7 +237,7 @@ create policy "Anyone can send a contact message" on public.contact_messages
 for insert to anon, authenticated
 with check (
   length(trim(name)) between 2 and 100
-  and email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}
+  and email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}
 drop policy if exists "Organizers read contact messages" on public.contact_messages;
 create policy "Organizers read contact messages" on public.contact_messages for select to authenticated using (public.has_ecohub_role(array['admin','organizer']));
 
