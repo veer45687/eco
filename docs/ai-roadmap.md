@@ -29,11 +29,13 @@ EcoAI should make the existing EcoHub platform more useful without replacing its
 AI only processes the selected public thread or a small sample of recent public top-level posts for community-wide insights. It never silently reads private messages.
 
 ## Phase 3 — Everyday sustainability tools
-- **EcoScan:** optional image-based educational guidance for common waste categories, with uncertainty and local collection-rule caveats.
-- **Green Habit Coach:** practical, flexible weekly ideas for water, energy, reuse and food-waste reduction.
-- **Campaign Creator:** draft campaign descriptions, volunteer calls, awareness captions and event checklists.
-- **EcoLearning Tutor:** explain concepts at different levels, create short quizzes and provide hints before revealing solutions.
-- **Reuse Idea Generator:** suggest safe ways to repair, reuse or responsibly recycle everyday items.
+**Implemented in PR #19**
+- **EcoScan:** image-based educational guidance for common visible household items, with confidence and local-rule caveats. JPG, PNG and WebP images up to 1.2 MB are accepted; the app does not store uploaded images.
+- **Green Habit Coach:** flexible 7- or 14-day low-cost ideas for water, energy and food-waste awareness.
+- **Campaign Creator:** draft campaign descriptions, volunteer calls and safe event checklists for human review.
+- **EcoLearning Tutor:** level-adjusted explanations and short quizzes with a separate answer key.
+- **Reuse Idea Generator:** safe, ordinary-item reuse and recycling suggestions with hazardous-item cautions.
+- All tools reuse the authenticated EcoAI Edge Function and shared daily quota. Results are temporary and are not automatically published or treated as verified information.
 
 ## Phase 4 — Volunteer and impact intelligence
 - **Volunteer Match:** suggest opportunities using only the member's selected interests, skills, availability and chosen locality.
