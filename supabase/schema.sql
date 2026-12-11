@@ -233,11 +233,17 @@ drop policy if exists "Organizers manage contributions" on public.contribution_r
 create policy "Organizers manage contributions" on public.contribution_records for all to authenticated using (public.has_ecohub_role(array['admin','organizer'])) with check (public.has_ecohub_role(array['admin','organizer']));
 
 drop policy if exists "Anyone can send a contact message" on public.contact_messages;
-create policy "Anyone can send a contact message" on public.contact_messages
+create policy "Anyone can send a contact message"
+on public.contact_messages
 for insert to anon, authenticated
 with check (
   length(trim(name)) between 2 and 100
-  and email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}
+  and email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$'
+  and length(trim(subject)) between 2 and 160
+  and length(trim(message)) between 5 and 5000
+);
+grant insert on public.contact_messages to anon, authenticated;
+
 drop policy if exists "Organizers read contact messages" on public.contact_messages;
 create policy "Organizers read contact messages" on public.contact_messages for select to authenticated using (public.has_ecohub_role(array['admin','organizer']));
 
