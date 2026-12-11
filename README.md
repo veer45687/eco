@@ -295,3 +295,7 @@ Full phased feature roadmap and safeguards: [docs/ai-roadmap.md](docs/ai-roadmap
 
 ### Phase 3 — EcoAI Studio
 The EcoAI Studio route adds five on-demand tools: EcoScan (JPG/PNG/WebP item image guidance), Green Habit Coach, Campaign Creator, EcoLearning Tutor and Reuse Idea Generator. All requests use the existing authenticated `eco-ai` Supabase Edge Function and the shared daily quota. EcoScan images are sent for one-time processing and are not stored by this application. The tool outputs are drafts/educational suggestions, not official local disposal decisions or verified impact data. The feature requires the already-configured Gemini provider and Edge Function deployment; no additional SQL migration or provider secret is introduced.
+
+
+### Community Action Intelligence — Phase 4
+EcoHub adds Volunteer Match (published programs and upcoming events only), Impact Explainer (verified drive records only), Issue Report Assistant (drafts only; no automatic submission), and News Briefing (summaries of selected RSS excerpts with the original publisher link). The tools call the authenticated `eco-ai` Supabase Edge Function and reuse the existing per-user daily quota. Volunteer preferences are request-only and are not saved by this feature. Deploy the updated Edge Function after merging; no new SQL migration or provider secret is required.

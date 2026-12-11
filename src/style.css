@@ -621,3 +621,55 @@ input,select,textarea{font-size:1rem!important}
 @media(max-width:980px){.eco-tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.eco-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.eco-tool-form{grid-template-columns:1fr}.eco-tools-intro{align-items:flex-start;padding:18px}.eco-tool-workspace{padding:17px}.eco-tool-card{padding:14px 12px}.eco-tool-card>span:not(.eco-tool-icon){min-height:unset}}
 @media(max-width:390px){.eco-tools-grid{grid-template-columns:1fr}.eco-tool-card>span:not(.eco-tool-icon){min-height:unset}.eco-tool-result-head{align-items:flex-start;flex-direction:column}}
+
+/* Phase 4 — Community Action Intelligence */
+.community-intel-page .page-hero{background:linear-gradient(125deg,#edf5e9,#f7f8ef 65%,#e9f2e6)}
+.community-intel-banner{display:flex;align-items:center;gap:13px;padding:18px 20px;margin-bottom:16px;border:1px solid #dce8d6;border-radius:13px;background:#fff}
+.community-intel-banner>span{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:#edf5e9;color:#54804c}
+.community-intel-banner strong{font:500 17px 'Playfair Display';color:#31563a}
+.community-intel-banner p{margin:3px 0 0;color:#7c8977;font-size:10px}
+.eco-intel-refresh{display:flex;align-items:center;gap:7px;margin-left:auto;padding:9px 12px;border:1px solid #dce8d6;border-radius:8px;background:#fff;color:#56764e;font-size:10px;font-weight:700;cursor:pointer}
+.community-intel-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.community-intel-tabs button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;padding:10px;border:1px solid #e0e8dc;border-radius:10px;background:#fff;color:#61745c;font-size:11px;font-weight:700;cursor:pointer}
+.community-intel-tabs button.selected{border-color:#719769;background:#f0f7ec;color:#416c3e;box-shadow:inset 0 0 0 1px #719769}
+.community-intel-workspace{padding:24px;border:1px solid #e0e8dc;border-radius:15px;background:#fff;box-shadow:0 14px 40px #29472a0a}
+.community-intel-heading{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid #edf0e9}
+.community-intel-heading .eco-tool-icon{width:48px;height:48px;flex:0 0 48px}
+.community-intel-heading small{font-size:8px;letter-spacing:1.1px;font-weight:700;color:#8b9b83}
+.community-intel-heading h2{margin:3px 0;font:500 23px 'Playfair Display';color:#31563a}
+.community-intel-heading p{margin:0;color:#788675;font-size:11px}
+.eco-intel-form{display:flex;flex-direction:column;gap:15px;margin-top:20px}
+.eco-intel-form>label,.eco-intel-two>label{display:flex;flex-direction:column;gap:7px;color:#50634c;font-size:11px;font-weight:700}
+.eco-intel-form input:not([type=checkbox]),.eco-intel-form select,.eco-intel-form textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid #dfe7da;border-radius:8px;background:#fff;color:#40513d;font:400 12px 'DM Sans'}
+.eco-intel-form textarea{resize:vertical;line-height:1.6}
+.eco-intel-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.eco-intel-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:5px}
+.eco-intel-checks label{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #e5ece0;border-radius:8px;color:#65745f;font-size:10px;font-weight:500}
+.eco-intel-note{display:flex;align-items:flex-start;gap:7px;margin:0;color:#82907b;font-size:10px;line-height:1.65}
+.eco-intel-impact{display:flex;flex-direction:column;gap:17px;margin-top:20px}
+.eco-intel-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.eco-intel-metrics>div{display:flex;flex-direction:column;gap:6px;padding:15px 11px;border:1px solid #e2e9dd;border-radius:9px;background:#f8faf6}
+.eco-intel-metrics strong{font:500 21px 'Playfair Display';color:#426b3d}
+.eco-intel-metrics small{color:#7c8977;font-size:9px}
+.eco-intel-article{padding:16px;border:1px solid #e2e9dd;border-radius:10px;background:#f8faf6}
+.eco-intel-article small{color:#7b8b73;font-size:9px}
+.eco-intel-article h3{margin:7px 0;font:500 17px 'Playfair Display';color:#345b38}
+.eco-intel-article p{margin:0 0 12px;color:#6e7e68;font-size:11px;line-height:1.7}
+.eco-intel-article a{display:inline-flex;align-items:center;gap:6px;color:#4f7d48;font-size:10px;font-weight:700;text-decoration:none}
+.eco-intel-result{margin-top:20px;padding:17px 19px;border:1px solid #dce8d6;border-radius:11px;background:#f5f9f1}
+.eco-intel-result>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.eco-intel-result strong{display:flex;align-items:center;gap:7px;color:#416c3e;font-size:11px}
+.eco-intel-result button{border:0;background:transparent;color:#698162;font-size:10px;cursor:pointer}
+.eco-intel-result p{margin:12px 0 0;color:#4e604a;font-size:12px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+.app.dark .community-intel-banner,.app.dark .community-intel-workspace,.app.dark .community-intel-tabs button{background:#1d3023;border-color:#3b5640}
+.app.dark .community-intel-banner strong,.app.dark .community-intel-heading h2{color:#e0eadb}
+.app.dark .community-intel-banner p,.app.dark .community-intel-heading p{color:#b3c3ae}
+.app.dark .community-intel-tabs button{color:#c5d5bf}
+.app.dark .community-intel-tabs button.selected{background:#263d2a;border-color:#62805b}
+.app.dark .eco-intel-form>label,.app.dark .eco-intel-two>label{color:#d4e2cf}
+.app.dark .eco-intel-form input:not([type=checkbox]),.app.dark .eco-intel-form select,.app.dark .eco-intel-form textarea{background:#223729;border-color:#49644b;color:#edf4e9}
+.app.dark .eco-intel-checks label,.app.dark .eco-intel-article,.app.dark .eco-intel-metrics>div,.app.dark .eco-intel-result{background:#223729;border-color:#49644b;color:#d1dfcb}
+.app.dark .eco-intel-metrics strong,.app.dark .eco-intel-article h3,.app.dark .eco-intel-result strong{color:#d8e8d2}
+.app.dark .eco-intel-article p,.app.dark .eco-intel-result p{color:#c0d0ba}
+@media(max-width:760px){.community-intel-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.eco-intel-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){.community-intel-workspace{padding:16px}.community-intel-banner{flex-wrap:wrap}.eco-intel-refresh{margin-left:0}.eco-intel-two{grid-template-columns:1fr}.eco-intel-checks{grid-template-columns:1fr}.eco-intel-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.community-intel-tabs button{justify-content:flex-start;font-size:10px}}
