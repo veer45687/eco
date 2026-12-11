@@ -47,6 +47,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 <<'SQL'
           CREATE ROLE anon NOLOGIN;
           CREATE ROLE authenticated NOLOGIN;
+          CREATE ROLE service_role NOLOGIN;
           CREATE SCHEMA auth;
           CREATE SCHEMA storage;
           CREATE TABLE storage.buckets (
@@ -86,6 +87,14 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/advanced_features.sql
       - name: Verify advanced migration is re-runnable
         run: psql -v ON_ERROR_STOP=1 -f supabase/advanced_features.sql
+      - name: Apply public community discussion migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/public_community_chat.sql
+      - name: Verify community migration is re-runnable
+        run: psql -v ON_ERROR_STOP=1 -f supabase/public_community_chat.sql
+      - name: Apply EcoAI migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/eco_ai.sql
+      - name: Verify EcoAI migration is re-runnable
+        run: psql -v ON_ERROR_STOP=1 -f supabase/eco_ai.sql
       - name: Test registration policies and capacity enforcement
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/event-registration.sql
       - name: Test verified EcoPoints workflow
