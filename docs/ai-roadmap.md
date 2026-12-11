@@ -44,6 +44,22 @@ AI only processes the selected public thread or a small sample of recent public 
 - **Issue Report Assistant:** produce a neutral report draft for user review; it never submits the report or assigns blame.
 - **News Briefing:** summarise selected RSS headline excerpts while retaining the original publisher link; it does not claim to summarise the full article.
 - All four tools use the authenticated Edge Function and existing daily quota.
+
+## Phase 4 — Volunteer and impact intelligence
+**Implemented in the Phase 4 branch**
+- **Volunteer Match:** compares the signed-in member's latest volunteer application preferences (interests, skills, availability and city) with upcoming published events. It suggests opportunities only; it never registers or selects a volunteer.
+- **Impact Explainer:** explains aggregate totals computed exclusively from verified `drive_impact_records`; it does not infer unrecorded benefits or use pending submissions.
+- **Issue Report Assistant:** helps turn a member's own notes into a neutral draft, suggested category and optional missing details. It never submits the report or changes report status.
+- **News Briefing:** summarizes the headline and publisher-provided summary from a selected newsroom feed item, preserves the original publisher link, and clearly states that it has not independently verified the story.
+- All tools use the existing authenticated `eco-ai` Edge Function and shared quota. No new provider key, paid service or database migration is introduced.
+
+**Data boundaries**
+- Volunteer matching reads only the signed-in member's latest volunteer application and published upcoming events. It excludes email, phone and private messages.
+- Impact explanation uses verified drive records only and sends aggregate totals/category counts to the model.
+- Report assistance uses only the text the member enters and does not automatically create a database record.
+- News briefing uses only the selected feed item's title, publisher and feed summary. It does not fetch arbitrary URLs; the original HTTPS publisher URL is returned as a link.
+- AI recommendations remain advisory. Organizers retain control over volunteer selection, report handling, verification and publication.
+
 ## Phase 5 — Organizer and accessibility tools
 - **Organizer Copilot:** summarize authorized, aggregated campaign and volunteer activity; draft announcements for human approval.
 - **Drive Planner:** draft schedules, task lists, volunteer roles and post-event follow-up plans.
