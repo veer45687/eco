@@ -163,6 +163,12 @@ These values are embedded in the browser build and must not contain secrets. Lea
 
 The core schema contains the profile, program, event, registration, volunteer application, environmental report and contact-message data used by the main application. Row Level Security policies are part of the schema. Test access with separate member and organizer accounts before opening the platform to the public.
 
+#### Repair an existing project with a missing `public.profiles` table
+
+If sign-in works but the account page reports `Could not find the table 'public.profiles' in the schema cache`, the live Supabase database is missing the profile table (or its API schema cache is stale). Open **Supabase → SQL Editor**, run the complete file `supabase/migrations/20261211_profiles_bootstrap.sql`, and then reload EcoHub. The migration creates the profile table if needed, enables row-level security, creates a profile for existing Auth users, installs the new-user trigger and requests a PostgREST schema-cache refresh. It is safe to run more than once. Profile roles are not writable by the browser client.
+
+Adding a migration file to GitHub does not execute SQL in your Supabase project; this one-time SQL Editor step is required for the live database.
+
 ### Optional feature migrations
 
 For the public community discussion board, run `supabase/public_community_chat.sql` after the core schema. This creates the discussion and report tables plus their access policies.
