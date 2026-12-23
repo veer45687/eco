@@ -343,7 +343,7 @@ For manager features, run `supabase/manager_admin.sql` after the core schema and
 update public.profiles set role = 'manager' where id = 'YOUR_AUTH_USER_UUID';
 ```
 
-The manager role inherits existing organizer/admin capabilities. The Manager Account Control panel lists up to 200 registered accounts and supports role assignment plus account suspension/restoration. Permanent account deletion is intentionally not exposed.
+The manager role inherits existing organizer/admin capabilities. The Manager Account Control panel provides a paginated directory of registered accounts (100 per page) and supports role assignment plus account suspension/restoration. Permanent account deletion is intentionally not exposed.
 
 Deploy the Edge Functions after merging:
 
