@@ -112,7 +112,7 @@ export function AdminAdvanced({user,setNotice}){
     {label:'Volunteer applications',value:Number(stats?.applications||0)}
   ];
   const maxImpact=Math.max(1,...impactBars.map(item=>item.value));
-  const Panel=({children})=><section className="admin-advanced-panel">{children}</section>;
+  const Panel=({children,className=''})=><section className={`admin-advanced-panel ${className}`}>{children}</section>;
   const row=(title,detail,actions)=><div className="admin-advanced-row"><div><strong>{title}</strong><small>{detail}</small></div><div className="admin-advanced-actions">{actions}</div></div>;
 
   return <section className="admin-advanced">
