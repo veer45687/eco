@@ -169,6 +169,8 @@ For the public community discussion board, run `supabase/public_community_chat.s
 
 For Eco+ Hub features, run `supabase/advanced_features.sql` to add the database structures and policies for advanced Eco+ Hub features such as EcoPoints, challenges, certificates, notifications, community groups, environmental locations, reuse listings, gallery submissions and private evidence storage.
 
+To add the initial published environmental challenge catalogue, run `supabase/seed_eco_challenges.sql` after the advanced feature migration. The script is idempotent by challenge title. The live EcoHub project has already been seeded with these starter challenges.
+
 This migration creates the data structures and authorization rules; it does not automatically populate verified places, publish challenges, issue certificates or create real impact records. Organizers must review and publish genuine information. Review the storage and RLS policies before production use.
 
 **Security:** Never put a Supabase service-role key in frontend code, `.env.local`, GitHub Pages variables or any browser-visible setting. The frontend must use only the publishable/anon key. Authorization must be enforced by database policies, not by hiding buttons in the UI.
