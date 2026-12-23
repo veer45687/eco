@@ -29,17 +29,32 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: 'Invalid JSON request.' }, 400); }
   const action = String(body.action || '');
   if (action === 'list_users') {
-    const [{ data: authUsers, error: usersError }, { data: profiles, error: profilesError }] = await Promise.all([
-      admin.auth.admin.listUsers({ page: 1, perPage: 200 }),
-      admin.from('profiles').select('id,full_name,role,city,created_at').order('created_at', { ascending: false }).limit(200)
-    ]);
-    if (usersError || profilesError) return json({ error: 'Could not load user accounts.' }, 503);
+    const page = Math.max(1, Math.min(10000, Math.floor(Number(body.page) || 1)));
+    const perPage = 100;
+    const { data: authUsers, error: usersError } = await admin.auth.admin.listUsers({ page, perPage });
+    if (usersError) return json({ error: 'Could not load user accounts.' }, 503);
+    const ids = (authUsers?.users || []).map((account) => account.id);
+    const { data: profiles, error: profilesError } = ids.length
+      ? await admin.from('profiles').select('id,full_name,role,city,created_at').in('id', ids)
+      : { data: [], error: null };
+    if (profilesError) return json({ error: 'Could not load user profiles.' }, 503);
     const profileMap = new Map((profiles || []).map((profile) => [profile.id, profile]));
     const users = (authUsers?.users || []).map((account) => {
       const profile = profileMap.get(account.id);
-      return { id: account.id, email: account.email || '', full_name: profile?.full_name || account.user_metadata?.full_name || '', role: profile?.role || 'member', city: profile?.city || '', created_at: account.created_at, last_sign_in_at: account.last_sign_in_at || null, banned_until: account.banned_until || null };
+      const bannedUntil = account.banned_until || null;
+      return {
+        id: account.id,
+        email: account.email || '',
+        full_name: profile?.full_name || account.user_metadata?.full_name || '',
+        role: profile?.role || 'member',
+        city: profile?.city || '',
+        created_at: account.created_at,
+        last_sign_in_at: account.last_sign_in_at || null,
+        banned_until: bannedUntil,
+        is_suspended: Boolean(bannedUntil && Date.parse(bannedUntil) > Date.now())
+      };
     });
-    return json({ users, total: users.length });
+    return json({ users, page, per_page: perPage, has_more: users.length === perPage });
   }
 
   const targetId = String(body.user_id || '');
