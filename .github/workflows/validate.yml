@@ -29,7 +29,9 @@ jobs:
           deno-version: v2.x
       - name: Type-check Manager Admin Edge Function
         run: deno check supabase/functions/manager-admin/index.ts
-      - name: Validate legacy Edge Function module graphs
-        run: deno info supabase/functions/eco-ai/index.ts supabase/functions/news-feed/index.ts
+      - name: Validate EcoAI Edge Function module graph
+        run: deno info supabase/functions/eco-ai/index.ts
+      - name: Validate News Feed Edge Function module graph
+        run: deno info supabase/functions/news-feed/index.ts
       - name: Build production bundle
         run: npm run build
