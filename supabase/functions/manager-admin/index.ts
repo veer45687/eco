@@ -10,8 +10,13 @@ Deno.serve(async (req) => {
   const authorization = req.headers.get('Authorization') || '';
   if (!authorization.startsWith('Bearer ')) return json({ error: 'Sign in is required.' }, 401);
   const url = Deno.env.get('SUPABASE_URL') || '';
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY') || Deno.env.get('SUPABASE_PUBLISHABLE_KEY') || '';
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  const readKey = (legacyName: string, keyMapName: string) => {
+    const legacyValue = Deno.env.get(legacyName);
+    if (legacyValue) return legacyValue;
+    try { return JSON.parse(Deno.env.get(keyMapName) || '{}').default || ''; } catch { return ''; }
+  };
+  const anonKey = readKey('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEYS');
+  const serviceKey = readKey('SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEYS');
   if (!url || !anonKey || !serviceKey) return json({ error: 'Manager backend is not configured. Check Supabase function secrets.' }, 503);
 
   const token = authorization.slice(7);
