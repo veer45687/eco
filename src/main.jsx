@@ -317,7 +317,7 @@ function App() {
     return source.filter(p=>(category==='All'||p.category===category)&&((p.title+' '+p.description+' '+p.category).toLowerCase().includes(query.toLowerCase())));
   },[programs,category,query]);
   const slogan=dailySlogan||sloganBank[Math.floor(new Date().setHours(0,0,0,0)/86400000)%sloganBank.length];
-  const isAdmin=profile?.role==='admin'||profile?.role==='organizer';
+  const isAdmin=profile?.role==='admin'||profile?.role==='organizer'||profile?.role==='manager';
   useEffect(()=>{if(isAdmin)loadAdminData();else{setAdminApplications([]);setAdminReports([]);}},[isAdmin,user]);
 
   const link=(label,path)=> <a href={'#/'+path} className={route===path?'active':''} aria-current={route===path?'page':undefined} onClick={e=>{e.preventDefault();go(path);}}>{label}</a>;

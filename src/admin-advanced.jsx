@@ -1,12 +1,17 @@
 import React,{useCallback,useEffect,useState} from 'react';
 import {supabase} from './lib/supabase';
-import {Activity, Award, Camera, CalendarDays, ClipboardCheck, Flag, MapPin, Megaphone, Recycle, ShieldCheck, Sprout, Users} from 'lucide-react';
+import {Activity, Award, Camera, CalendarDays, ClipboardCheck, Flag, MapPin, Megaphone, Recycle, ShieldCheck, Sprout, Users, UserCog} from 'lucide-react';
 
 export function AdminAdvanced({user,setNotice}){
   const [data,setData]=useState({challenges:[],submissions:[],reports:[],listings:[],groups:[],gallery:[],registrations:[]});
   const [stats,setStats]=useState(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
+  const [managerAccess,setManagerAccess]=useState(false);
+  const [accounts,setAccounts]=useState([]);
+  const [accountsPage,setAccountsPage]=useState(1);
+  const [accountsHasMore,setAccountsHasMore]=useState(false);
+  const [accountQuery,setAccountQuery]=useState('');
   const refresh=useCallback(async()=>{
     if(!supabase||!user)return;
     setBusy(true);setError('');
@@ -26,8 +31,16 @@ export function AdminAdvanced({user,setNotice}){
     if(failed){setError(failed.error.message);setNotice('Admin data could not be fully loaded: '+failed.error.message);}
     setData({challenges:ch.data||[],submissions:sub.data||[],reports:reps.data||[],listings:items.data||[],groups:groups.data||[],gallery:gallery.data||[],registrations:regs.data||[]});
     setStats({impact:impact.data||null,applications:apps.count??0});
+    const {data:viewer}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
+    const canManageAccounts=['manager','admin'].includes(viewer?.role);
+    setManagerAccess(canManageAccounts);
+    if(canManageAccounts){
+      const {data:accountData,error:accountError}=await supabase.functions.invoke('manager-admin',{body:{action:'list_users',page:accountsPage}});
+      if(accountError||accountData?.error)setError(accountError?.message||accountData?.error||'Could not load user accounts.');
+      else {setAccounts(accountData.users||[]);setAccountsHasMore(Boolean(accountData.has_more));}
+    }else setAccounts([]);
     setBusy(false);
-  },[user,setNotice]);
+  },[user,setNotice,accountsPage]);
   useEffect(()=>{refresh();},[refresh]);
 
   async function runAction(action,success){
@@ -69,12 +82,22 @@ export function AdminAdvanced({user,setNotice}){
     await runAction(()=>supabase.from('challenge_completions').update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',id),'Challenge evidence reviewed.');
   }
   async function updateStatus(table,id,values,success){await runAction(()=>supabase.from(table).update(values).eq('id',id),success);}
+  async function manageAccount(action,values){
+    setBusy(true);
+    const {data,error}=await supabase.functions.invoke('manager-admin',{body:{action,...values}});
+    setBusy(false);
+    if(error||data?.error){setNotice('Account management failed: '+(error?.message||data?.error||'Unknown error'));return;}
+    setNotice(data.message||'Account updated.');
+    await refresh();
+  }
+  const filteredAccounts=accounts.filter(account=>[account.email,account.full_name,account.role,account.id].join(' ').toLowerCase().includes(accountQuery.toLowerCase()));
   const Panel=({children})=><section className="admin-advanced-panel">{children}</section>;
   const row=(title,detail,actions)=><div className="admin-advanced-row"><div><strong>{title}</strong><small>{detail}</small></div><div className="admin-advanced-actions">{actions}</div></div>;
 
   return <section className="admin-advanced">
     <div className="admin-advanced-heading"><div><span className="eyebrow">ADMIN CONTROL CENTER</span><h2>Platform operations</h2><p>Moderate community activity, verify environmental contributions and publish official information.</p></div><button className="btn btn-outline" onClick={refresh} disabled={busy}>{busy?'Refreshing…':'Refresh records'}</button></div>
     {error&&<div className="admin-advanced-error" role="alert">{error}</div>}
+    {managerAccess&&<Panel><h3><UserCog/> Manager account control</h3><p className="muted">Search registered accounts, assign roles and suspend or restore access. Account deletion is intentionally excluded to protect user data.</p><input value={accountQuery} onChange={e=>setAccountQuery(e.target.value)} placeholder="Search by name, email, role or account ID" aria-label="Search user accounts"/><div className="admin-advanced-list">{filteredAccounts.map(account=>row(account.full_name||account.email||'EcoHub member',(account.email||account.id)+' · '+account.role+' · joined '+(account.created_at?new Date(account.created_at).toLocaleDateString():'date unavailable'),<><select aria-label={'Change role for '+(account.email||account.id)} value={account.role} disabled={busy||account.id===user.id} onChange={e=>manageAccount('set_role',{user_id:account.id,role:e.target.value})}><option value="member">Member</option><option value="volunteer">Volunteer</option><option value="organizer">Organizer</option><option value="admin">Admin</option><option value="manager">Manager</option></select><button disabled={busy||account.id===user.id} onClick={()=>manageAccount('set_access',{user_id:account.id,enabled:account.is_suspended})}>{account.is_suspended?'Restore access':'Suspend access'}</button></>))}{!filteredAccounts.length&&<p className="muted">No matching accounts.</p>}</div><div className="admin-advanced-actions"><button disabled={busy||accountsPage<=1} onClick={()=>setAccountsPage(page=>Math.max(1,page-1))}>Previous</button><span>Page {accountsPage}</span><button disabled={busy||!accountsHasMore} onClick={()=>setAccountsPage(page=>page+1)}>Next</button></div><small>For safety, you cannot change your own role or suspend your own manager session from this screen.</small></Panel>}
     <div className="admin-advanced-stats">
       <div><Activity/><strong>{stats?.impact?.verified_actions??'—'}</strong><span>Verified actions</span></div>
       <div><Sprout/><strong>{stats?.impact?.tree_records??'—'}</strong><span>Tree records</span></div>

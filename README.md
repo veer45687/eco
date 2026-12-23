@@ -331,3 +331,28 @@ The Pages build job now reads both repository-level and `github-pages` environme
 ## Contact form database setup
 
 For an existing Supabase project, run `supabase/contact_messages_access.sql` once in the Supabase SQL Editor. It enables validated public message submission while keeping message reading restricted to authenticated organizers/admins. The form's React component is kept stable outside the main app component so typing does not remount the form or lose cursor focus.
+
+
+## Profile recovery and manager administration
+
+If EcoHub reports that `public.profiles` is missing, run `supabase/repair_profiles.sql` in the Supabase SQL Editor. It creates/backfills the profile table, restores the new-user trigger and role helper, and enables profile access policies. Run `supabase/schema.sql` as well if the remaining core tables have not been installed.
+
+For manager features, run `supabase/manager_admin.sql` after the core schema and profile repair migration. Create the intended manager account through normal sign-up, copy its UUID from Supabase → Authentication → Users, and run:
+
+```sql
+update public.profiles set role = 'manager' where id = 'YOUR_AUTH_USER_UUID';
+```
+
+The manager role inherits existing organizer/admin capabilities. The Manager Account Control panel provides a paginated directory of registered accounts (100 per page) and supports role assignment plus account suspension/restoration. Permanent account deletion is intentionally not exposed.
+
+Deploy the Edge Functions after merging:
+
+```bash
+supabase functions deploy news-feed
+supabase functions deploy eco-ai
+supabase functions deploy manager-admin
+```
+
+The `manager-admin` function requires the standard `SUPABASE_URL`, `SUPABASE_ANON_KEY` (or `SUPABASE_PUBLISHABLE_KEY`) and `SUPABASE_SERVICE_ROLE_KEY` runtime secrets. It verifies the caller's session and manager/admin role server-side and records account changes in `manager_audit_logs`. Never expose the service-role key in frontend variables or source control.
+
+A pull request does not apply SQL migrations to the live Supabase project or deploy Edge Functions. Apply the SQL and deployment steps in the Supabase project after reviewing and merging the code.
