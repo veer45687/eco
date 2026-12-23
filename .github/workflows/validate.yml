@@ -21,13 +21,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install dependencies
+        run: npm install
       - name: Set up Deno for Edge Function checks
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
       - name: Type-check every Supabase Edge Function
         run: deno check supabase/functions/eco-ai/index.ts supabase/functions/news-feed/index.ts supabase/functions/manager-admin/index.ts
-      - name: Install dependencies
-        run: npm install
       - name: Build production bundle
         run: npm run build
